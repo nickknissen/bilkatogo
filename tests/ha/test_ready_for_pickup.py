@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
@@ -87,7 +87,7 @@ async def test_unavailable_when_the_update_fails(
 ) -> None:
     """Test the sensor becomes unavailable when an update fails."""
     entry = await setup_integration()
-    bilka.script("order_history", httpx.ConnectError("down"))
+    bilka.script("order_history", httpx2.ConnectError("down"))
 
     freezer.tick(timedelta(minutes=60))
     async_fire_time_changed(hass)

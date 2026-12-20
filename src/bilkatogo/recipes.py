@@ -16,7 +16,7 @@ from itertools import zip_longest
 from types import TracebackType
 from typing import Any, Self
 
-import httpx
+import httpx2
 
 from .const import REQUEST_TIMEOUT_SECONDS
 from .exceptions import (
@@ -124,9 +124,9 @@ class RecipeReader:
     """Reads the Madplan, a category's Recipes and one Recipe from bilkatogo.dk. The pages are
     public: no login. At most 5 pages are read at once."""
 
-    def __init__(self, httpx_client: httpx.AsyncClient | None = None) -> None:
-        self._owns_http = httpx_client is None
-        self._http = httpx_client or httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS)
+    def __init__(self, http_client: httpx2.AsyncClient | None = None) -> None:
+        self._owns_http = http_client is None
+        self._http = http_client or httpx2.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS)
         self._build: str | None = None
         self._build_read = asyncio.Lock()
         self._pages_at_once = asyncio.Semaphore(PAGES_AT_ONCE)
@@ -262,8 +262,8 @@ class RecipeReader:
     async def _get(self, url: str) -> str:
         try:
             response = await self._http.get(url)
-        except httpx.TransportError as err:
-            raise BilkaUnreachableError(f"Could not reach {httpx.URL(url).host}: {err}") from err
+        except httpx2.TransportError as err:
+            raise BilkaUnreachableError(f"Could not reach {httpx2.URL(url).host}: {err}") from err
         if response.status_code == 429 or response.status_code >= 500:
             raise BilkaBusyError(f"bilkatogo.dk answered HTTP {response.status_code}")
         if response.status_code != 200:

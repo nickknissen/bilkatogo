@@ -28,7 +28,7 @@ Found in the live check for #26 (2026-10-27):
 Found on 2026-11-02:
 
 - A shop call without a valid JWT (none, a bad signature, or expired) answers HTTP 200 with `uid: -1`, never 401. `OrderHistory` answers `{"code": "ACCESS_DENIED", "msg": "Metoden kræver login", "eid": 401, "uid": -1}`, `OrderDetails` `{"code": null, "msg": "Ordren kunne ikke findes.", "eid": 404, "uid": -1}`, and `Cart` and `AvailableDeliveryAddresses` their normal guest answer. Logged in, `uid` is the customer's id.
-- A JWT fresh from Gigya's `accounts.getJWT`, sent as `jwt_token` with no cookies and without ever calling `auth/LoginJWT`, reads the account's Cart and Order History, and its `ChangeLineCount` changes the account's Cart (0 → 1 → 0 on an empty Cart, read back uncached). `ChangeLineCount` answers with a `Set-Cookie` for `cart` and `PHPSESSID`; the shop does not need them back. So the library relies on the JWT alone and stores no cookies with its session (httpx may still send back cookies Bilka set within one client's lifetime).
+- A JWT fresh from Gigya's `accounts.getJWT`, sent as `jwt_token` with no cookies and without ever calling `auth/LoginJWT`, reads the account's Cart and Order History, and its `ChangeLineCount` changes the account's Cart (0 → 1 → 0 on an empty Cart, read back uncached). `ChangeLineCount` answers with a `Set-Cookie` for `cart` and `PHPSESSID`; the shop does not need them back. So the library relies on the JWT alone and stores no cookies with its session (httpx2 may still send back cookies Bilka set within one client's lifetime).
 
 ## Reading the browser's network log
 

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState, ConfigFlowResult
@@ -61,7 +61,7 @@ async def reauth_with(
 async def change_password_at_bilka(bilka: FakeBilka) -> None:
     """Change the password at Bilka and log the current session out."""
     bilka.password = NEW_PASSWORD
-    bilka.script("order_history", httpx.Response(401, json={"code": 401, "msg": "Unauthorized"}))
+    bilka.script("order_history", httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"}))
 
 
 async def test_an_expired_session_renews_from_the_login_token_without_logging_in(
@@ -92,7 +92,7 @@ async def test_a_refused_login_token_falls_back_to_the_stored_password_without_r
     entry = await setup_integration()
     bilka.script(
         "gigya_jwt",
-        httpx.Response(403, json={"errorCode": 403005, "errorMessage": "Unauthorized user"}),
+        httpx2.Response(403, json={"errorCode": 403005, "errorMessage": "Unauthorized user"}),
     )
 
     freezer.tick(timedelta(hours=25))

@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 
 from bilkatogo import (
@@ -23,7 +23,7 @@ from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka, algolia_query, load_fix
 async def test_search_finds_products_at_the_carts_store(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         products = await client.search("skyr")
 
@@ -57,7 +57,7 @@ async def test_search_finds_products_at_the_carts_store(bilka: FakeBilka) -> Non
 async def search(bilka: FakeBilka, text: str, **kwargs: Any) -> list[Product]:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.search(text, **kwargs)
 
@@ -352,7 +352,7 @@ async def test_limit_per_customer_is_a_whole_number_or_none(
 
 @pytest.mark.asyncio
 async def test_unreachable_algolia_raises_unreachable(bilka: FakeBilka) -> None:
-    bilka.script("algolia", httpx.ConnectError("no route to host"))
+    bilka.script("algolia", httpx2.ConnectError("no route to host"))
 
     with pytest.raises(BilkaUnreachableError, match="algolia"):
         await search(bilka, "skyr")
@@ -362,13 +362,13 @@ async def test_unreachable_algolia_raises_unreachable(bilka: FakeBilka) -> None:
 @pytest.mark.parametrize(
     "answer",
     [
-        httpx.Response(403, json={"message": "Invalid Application-ID or API key"}),
-        httpx.Response(200, text="<html>maintenance</html>"),
-        httpx.Response(200, json={"message": "no results"}),
+        httpx2.Response(403, json={"message": "Invalid Application-ID or API key"}),
+        httpx2.Response(200, text="<html>maintenance</html>"),
+        httpx2.Response(200, json={"message": "no results"}),
     ],
 )
 async def test_unexpected_algolia_answer_raises_unexpected_response(
-    bilka: FakeBilka, answer: httpx.Response
+    bilka: FakeBilka, answer: httpx2.Response
 ) -> None:
     bilka.script("algolia", answer)
 

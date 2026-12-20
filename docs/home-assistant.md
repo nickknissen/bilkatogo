@@ -23,7 +23,7 @@ only serves Denmark.
 
 ## Installation
 
-The integration needs Home Assistant 2026.10 or later.
+The integration needs Home Assistant 2026.11 or later.
 
 1. Install **BilkaToGo** from the Home Assistant Marketplace (HACS): open HACS, search for
    **BilkaToGo** and download it, or open it straight away:

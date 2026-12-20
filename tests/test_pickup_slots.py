@@ -17,7 +17,7 @@ HOME_CAPTURED = "2026-11-02T08:00:00+01:00"
 async def fetch(bilka: FakeBilka, **kwargs: int) -> PickupSlots:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_pickup_slots(**kwargs)
 

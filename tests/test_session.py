@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 
@@ -15,13 +15,13 @@ from bilkatogo import (
 from tests.conftest import MemoryTokenStorage
 from tests.fake_bilka import EMAIL, LOGGED_OUT, PASSWORD, FakeBilka, form, load_fixture
 
-UNAUTHORIZED = httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+UNAUTHORIZED = httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
 
 
 async def log_in(bilka: FakeBilka, storage: MemoryTokenStorage) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.login()
 
@@ -35,7 +35,7 @@ async def test_unauthorized_shop_call_logs_in_again_and_retries_once(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         orders = await client.get_orders()
 
@@ -52,14 +52,14 @@ async def test_logging_in_again_keeps_cart_changes_made_elsewhere(
     await log_in(logged_in_cart, storage)
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as website,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as website,
     ):
         await website.set_cart_quantity("18364", 3)
     logged_in_cart.script("cart", UNAUTHORIZED)
 
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         cart = await client.get_cart()
 
@@ -76,7 +76,7 @@ async def test_unauthorized_order_details_logs_in_again_and_retries_once(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         details = await client.get_order("900000000001")
 
@@ -94,7 +94,7 @@ async def test_unauthorized_again_after_a_fresh_login_raises_instead_of_looping(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(UnexpectedResponseError):
             await client.get_orders()
@@ -114,7 +114,7 @@ async def test_a_jwt_bilka_no_longer_accepts_logs_in_again_on_every_read(
         storage.data["jwt"] = "revoked-by-bilka"
         async with (
             logged_in_cart.client() as http,
-            BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+            BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
         ):
             return await read(client)
 
@@ -143,7 +143,7 @@ async def test_a_logged_out_answer_logs_in_again_and_retries_once(
 
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.get_orders() if route == "order_history" else await client.get_cart()
 
@@ -160,7 +160,7 @@ async def test_a_logged_out_answer_after_a_fresh_login_raises_with_bilkas_messag
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(UnexpectedResponseError, match="Metoden kræver login"):
             await client.get_orders()
@@ -178,7 +178,7 @@ async def test_an_error_body_that_is_not_an_expired_session_raises_without_loggi
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(UnexpectedResponseError, match="Noget gik galt"):
             await client.get_orders()
@@ -243,7 +243,7 @@ async def test_a_stored_session_is_renewed_5_minutes_before_it_expires(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.get_orders()
 
@@ -256,7 +256,7 @@ async def test_a_stored_session_is_renewed_5_minutes_before_it_expires(
 
 
 LOGIN_TOKEN = load_fixture("gigya_login.json")["sessionInfo"]["cookieValue"]
-REFUSED_TOKEN = httpx.Response(
+REFUSED_TOKEN = httpx2.Response(
     403, json={"statusCode": 403, "errorCode": 403005, "errorMessage": "Unauthorized user"}
 )
 
@@ -275,7 +275,7 @@ async def expired_session(
 async def orders_without_password(bilka: FakeBilka, storage: MemoryTokenStorage) -> int:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as client,
     ):
         return len(await client.get_orders())
 
@@ -316,7 +316,7 @@ async def test_a_refused_login_token_falls_back_to_the_password(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         assert len(await client.get_orders()) == 2
 
@@ -369,7 +369,7 @@ async def test_a_session_saved_in_a_newer_format_is_not_used(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         assert len(await client.get_orders()) == 2
 
@@ -381,8 +381,8 @@ async def test_a_session_saved_in_a_newer_format_is_not_used(
 @pytest.mark.parametrize(
     ("failure", "raised"),
     [
-        (httpx.ConnectError("fake: down"), BilkaUnreachableError),
-        (httpx.Response(500, json={"errorCode": 500001, "errorMessage": "fake"}), BilkaBusyError),
+        (httpx2.ConnectError("fake: down"), BilkaUnreachableError),
+        (httpx2.Response(500, json={"errorCode": 500001, "errorMessage": "fake"}), BilkaBusyError),
     ],
     ids=["unreachable", "busy"],
 )
@@ -390,7 +390,7 @@ async def test_gigya_failing_to_renew_keeps_the_login_token(
     bilka: FakeBilka,
     storage: MemoryTokenStorage,
     freezer: FrozenDateTimeFactory,
-    failure: httpx.Response | Exception,
+    failure: httpx2.Response | Exception,
     raised: type[Exception],
 ) -> None:
     await expired_session(bilka, storage, freezer)
@@ -424,23 +424,23 @@ async def test_a_jwt_the_shop_refuses_needs_the_password_even_with_a_login_token
     [
         (
             "order_history",
-            httpx.ConnectError("[Errno -3] Temporary failure in name resolution"),
+            httpx2.ConnectError("[Errno -3] Temporary failure in name resolution"),
             "Could not reach api.bilkatogo.dk: "
             "ConnectError: [Errno -3] Temporary failure in name resolution",
         ),
         (
             "order_history",
-            httpx.ReadTimeout(""),
+            httpx2.ReadTimeout(""),
             "Could not reach api.bilkatogo.dk: ReadTimeout",
         ),
         (
             "gigya_login",
-            httpx.ConnectTimeout("fake: connect timed out"),
+            httpx2.ConnectTimeout("fake: connect timed out"),
             "Could not reach accounts.eu1.gigya.com: ConnectTimeout: fake: connect timed out",
         ),
         (
             "gigya_jwt",
-            httpx.ConnectError("fake: connection reset"),
+            httpx2.ConnectError("fake: connection reset"),
             "Could not reach accounts.eu1.gigya.com: ConnectError: fake: connection reset",
         ),
     ],
@@ -452,7 +452,7 @@ async def test_connection_failures_raise_bilka_unreachable_naming_the_cause(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         with pytest.raises(BilkaUnreachableError) as raised:
             await client.get_orders()
@@ -467,22 +467,22 @@ HTML_ERROR = "<html><body>Bad Gateway</body></html>"
 @pytest.mark.parametrize(
     ("route", "response"),
     [
-        ("order_history", httpx.Response(200, text=HTML_ERROR)),
-        ("order_history", httpx.Response(200, json=["not", "an", "object"])),
-        ("gigya_login", httpx.Response(502, text=HTML_ERROR)),
-        ("gigya_login", httpx.Response(200, json={"errorCode": 0})),
-        ("gigya_login", httpx.Response(400, json={"errorCode": 400006, "errorMessage": "fake"})),
-        ("gigya_jwt", httpx.Response(500, text="Internal Server Error")),
+        ("order_history", httpx2.Response(200, text=HTML_ERROR)),
+        ("order_history", httpx2.Response(200, json=["not", "an", "object"])),
+        ("gigya_login", httpx2.Response(502, text=HTML_ERROR)),
+        ("gigya_login", httpx2.Response(200, json={"errorCode": 0})),
+        ("gigya_login", httpx2.Response(400, json={"errorCode": 400006, "errorMessage": "fake"})),
+        ("gigya_jwt", httpx2.Response(500, text="Internal Server Error")),
     ],
 )
 async def test_unexpected_answers_raise_unexpected_response(
-    bilka: FakeBilka, route: str, response: httpx.Response
+    bilka: FakeBilka, route: str, response: httpx2.Response
 ) -> None:
     bilka.script(route, response)
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         with pytest.raises(UnexpectedResponseError):
             await client.get_orders()
@@ -494,12 +494,12 @@ async def test_unexpected_answers_raise_unexpected_response(
     [
         (
             "gigya_login",
-            httpx.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
+            httpx2.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
         ),
-        ("gigya_login", httpx.Response(500, json={"errorCode": 500028, "errorMessage": "fake"})),
-        ("gigya_jwt", httpx.Response(500, json={"errorCode": 500001, "errorMessage": "fake"})),
-        ("order_history", httpx.Response(500, json={"error": "fake"})),
-        ("order_history", httpx.Response(429, text="Too Many Requests")),
+        ("gigya_login", httpx2.Response(500, json={"errorCode": 500028, "errorMessage": "fake"})),
+        ("gigya_jwt", httpx2.Response(500, json={"errorCode": 500001, "errorMessage": "fake"})),
+        ("order_history", httpx2.Response(500, json={"error": "fake"})),
+        ("order_history", httpx2.Response(429, text="Too Many Requests")),
     ],
     ids=[
         "gigya_rate_limit",
@@ -510,13 +510,13 @@ async def test_unexpected_answers_raise_unexpected_response(
     ],
 )
 async def test_passing_outages_raise_bilka_busy(
-    bilka: FakeBilka, route: str, response: httpx.Response
+    bilka: FakeBilka, route: str, response: httpx2.Response
 ) -> None:
     bilka.script(route, response)
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         with pytest.raises(BilkaBusyError, match="try again later"):
             await client.get_orders()

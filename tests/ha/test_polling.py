@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
@@ -168,9 +168,9 @@ async def next_poll_after(
 
 
 FAILURES: dict[str, Scripted] = {
-    "busy": httpx.Response(503, text="busy"),
-    "rate_limited": httpx.Response(429, text="slow down"),
-    "unreachable": httpx.ConnectError("down"),
+    "busy": httpx2.Response(503, text="busy"),
+    "rate_limited": httpx2.Response(429, text="slow down"),
+    "unreachable": httpx2.ConnectError("down"),
 }
 
 

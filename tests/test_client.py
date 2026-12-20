@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 import pytest
 
 from bilkatogo import BilkaToGoClient, BilkaToGoError, InvalidCredentialsError
@@ -12,7 +12,7 @@ async def test_login_runs_gigya_login_and_stores_the_jwt_without_a_shop_login(
 ) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.login()
 
@@ -32,12 +32,33 @@ async def test_login_runs_gigya_login_and_stores_the_jwt_without_a_shop_login(
 
 
 @pytest.mark.asyncio
+async def test_a_passed_in_http_client_is_used_and_left_open(bilka: FakeBilka) -> None:
+    http = bilka.client()
+
+    async with BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client:
+        await client.login()
+
+    assert len(bilka.calls("gigya_login")) == 1
+    assert not http.is_closed
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_the_clients_own_http_client_is_closed_on_exit() -> None:
+    async with BilkaToGoClient(EMAIL, PASSWORD) as client:
+        http = client._http
+
+    assert isinstance(http, httpx2.AsyncClient)
+    assert http.is_closed
+
+
+@pytest.mark.asyncio
 async def test_wrong_password_raises_invalid_credentials_and_stores_nothing(
     bilka: FakeBilka, storage: MemoryTokenStorage
 ) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, "forkert", token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, "forkert", token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(InvalidCredentialsError):
             await client.login()
@@ -50,11 +71,11 @@ async def test_wrong_password_raises_invalid_credentials_and_stores_nothing(
 async def test_failed_jwt_request_raises_and_stores_nothing(
     bilka: FakeBilka, storage: MemoryTokenStorage
 ) -> None:
-    bilka.script("gigya_jwt", httpx.Response(500, text="Internal Server Error"))
+    bilka.script("gigya_jwt", httpx2.Response(500, text="Internal Server Error"))
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(BilkaToGoError):
             await client.login()
@@ -75,7 +96,7 @@ async def test_a_recipe_comes_with_its_products_at_the_carts_store_in_page_order
 
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         recipe = await client.get_recipe("aftensmad/pastaretter/carbonara")
 

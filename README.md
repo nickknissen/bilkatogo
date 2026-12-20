@@ -54,7 +54,7 @@ errors, is in [docs/library.md](https://github.com/nickknissen/bilkatogo/blob/ma
 The integration follows your Current Order in Home Assistant: its Order Status, Pickup Slot,
 Pickup Code and Order Total, which products Bilka substituted or left out, and a calendar of
 your Pickup Slots. Actions search Bilka's products, add them to your Cart and choose its Pickup
-Slot. It needs Home Assistant 2026.10 or later.
+Slot. It needs Home Assistant 2026.11 or later.
 
 1. Install **BilkaToGo** from the Home Assistant Marketplace (HACS): open HACS, search for
    **BilkaToGo** and download it, or open it straight away:
@@ -134,7 +134,7 @@ wsl.exe -e bash scripts/ha-test.sh
 ```
 
 The Home Assistant tests run the real library against the fake Bilka backend in
-`tests/fake_bilka.py`. The integration creates its httpx client with Home Assistant's
+`tests/fake_bilka.py`. The integration creates its httpx2 client with Home Assistant's
 `create_async_httpx_client`, and `tests/ha/conftest.py` routes every request at the
 transport level to the fake backend with `respx`, so nothing in the integration is patched.
 

@@ -96,7 +96,7 @@ class BilkaToGoConfigFlow(ConfigFlow, domain=DOMAIN):
         client = BilkaToGoClient(
             email,
             password,
-            httpx_client=create_async_httpx_client(
+            http_client=create_async_httpx_client(
                 self.hass, timeout=REQUEST_TIMEOUT_SECONDS
             ),
         )

@@ -8,7 +8,7 @@ from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka
 async def test_pickup_points_have_name_address_and_store(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         points = await client.get_pickup_points()
 
@@ -34,7 +34,7 @@ async def test_pickup_points_have_name_address_and_store(bilka: FakeBilka) -> No
 async def test_cart_pickup_point_is_the_customers_chosen_one(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         point = await client.get_cart_pickup_point()
 
@@ -57,7 +57,7 @@ async def test_cart_pickup_point_survives_a_cart_line_that_does_not_parse(
     )
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         point = await client.get_cart_pickup_point()
 
@@ -69,7 +69,7 @@ async def test_cart_pickup_point_survives_a_cart_line_that_does_not_parse(
 async def test_home_delivery_cart_has_no_pickup_point(home_delivery_cart: FakeBilka) -> None:
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         assert await client.get_cart_pickup_point() is None
 
@@ -79,7 +79,7 @@ async def test_cart_without_a_pickup_point_has_none(bilka: FakeBilka) -> None:
     bilka.cart_contents = {**bilka.cart_contents, "deliveryAddress": None}
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         assert await client.get_cart_pickup_point() is None
 
@@ -88,7 +88,7 @@ async def test_cart_without_a_pickup_point_has_none(bilka: FakeBilka) -> None:
 async def test_pickup_point_by_name_ignores_case_and_gives_its_store(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         point = await client.get_pickup_point("pickup fredericia")
 
@@ -100,7 +100,7 @@ async def test_pickup_point_by_name_ignores_case_and_gives_its_store(bilka: Fake
 async def test_unknown_pickup_point_name_raises_naming_it(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         with pytest.raises(UnknownPickupPointError, match="Bilka Atlantis") as caught:
             await client.get_pickup_point("Bilka Atlantis")
@@ -115,7 +115,7 @@ async def test_pickup_points_leave_out_the_home_address_while_the_cart_is_on_hom
 ) -> None:
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         points = await client.get_pickup_points()
 
@@ -128,7 +128,7 @@ async def test_pickup_points_leave_out_the_home_address_while_the_cart_is_on_hom
 async def test_pickup_points_have_bilkas_id(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         point = await client.get_pickup_point("Bilka Kolding")
 

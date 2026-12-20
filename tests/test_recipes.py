@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 import pytest
 
 from bilkatogo import UnknownCategoryError, UnknownRecipeError, WebsiteChangedError
@@ -10,7 +10,7 @@ SITE = "https://www.bilkatogo.dk/inspiration/opskrifter"
 
 @pytest.fixture
 async def reader(bilka: FakeBilka):
-    async with bilka.client() as http, RecipeReader(httpx_client=http) as reader:
+    async with bilka.client() as http, RecipeReader(http_client=http) as reader:
         yield reader
 
 
@@ -153,8 +153,8 @@ async def test_a_build_that_changes_twice_while_reading_a_page_is_a_website_chan
     await reader.madplan()
     bilka.script(
         "website",
-        httpx.Response(200, text=website_html("1800000000")),
-        httpx.Response(200, text=website_html("1800000001")),
+        httpx2.Response(200, text=website_html("1800000000")),
+        httpx2.Response(200, text=website_html("1800000001")),
     )
 
     with pytest.raises(WebsiteChangedError, match="build changed twice"):
@@ -164,10 +164,10 @@ async def test_a_build_that_changes_twice_while_reading_a_page_is_a_website_chan
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "answer",
-    [httpx.Response(200, text="<html>no build here</html>"), httpx.Response(404, text="")],
+    [httpx2.Response(200, text="<html>no build here</html>"), httpx2.Response(404, text="")],
 )
 async def test_a_recipes_page_without_a_build_is_a_website_change(
-    reader: RecipeReader, bilka: FakeBilka, answer: httpx.Response
+    reader: RecipeReader, bilka: FakeBilka, answer: httpx2.Response
 ) -> None:
     bilka.script("website", answer)
 

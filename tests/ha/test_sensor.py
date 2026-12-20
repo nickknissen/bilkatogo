@@ -3,7 +3,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-import httpx
+import httpx2
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant, State
@@ -339,7 +339,7 @@ async def test_next_pickup_slot_is_unavailable_when_bilka_fails_it_alone(
     The other sensors keep their state, and the next Pickup Slot returns at the next update.
     """
     freezer.move_to(PICKUP_CAPTURED)
-    bilka.script("available_delivery_dates", httpx.Response(500, text="oops"))
+    bilka.script("available_delivery_dates", httpx2.Response(500, text="oops"))
 
     entry = await setup_integration()
 

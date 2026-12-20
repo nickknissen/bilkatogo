@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable, Generator
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
-import httpx
+import httpx2
 import pytest
 import respx
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -60,28 +60,19 @@ def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable custom integrations; `pytest-homeassistant` does so itself.
-
-    Only ha-test-oldest's `pytest-homeassistant-custom-component` needs this (see
-    tests/ha/__init__.py).
-    """
-    return None
-
-
-@pytest.fixture(autouse=True)
 def bilka_backend(bilka: FakeBilka) -> Generator[FakeBilka]:
-    """Route every HTTP request Home Assistant's httpx clients send to the fake Bilka backend.
+    """Route every HTTP request Home Assistant's httpx2 clients send to the fake Bilka backend.
 
-    The integration builds its own httpx client as in production; only the transport
+    The integration builds its own httpx2 client as in production; only the transport
     boundary is replaced, so the real bilkatogo library code runs in these tests.
     """
 
-    def handle(request: httpx.Request) -> httpx.Response:
+    def handle(request: httpx2.Request) -> httpx2.Response:
         return bilka.transport.handle_request(request)
 
     with respx.mock(assert_all_called=False) as router:
-        router.route().mock(side_effect=handle)
+        # respx is typed against httpx, which Home Assistant aliases to httpx2 at runtime.
+        router.route().mock(side_effect=handle)  # ty: ignore[invalid-argument-type]
         yield bilka
 
 
