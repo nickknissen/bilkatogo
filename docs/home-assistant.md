@@ -65,9 +65,14 @@ Ready for pickup is on while the Current Order is Packed.
 | Entity | State | Attributes |
 |---|---|---|
 | Order Status | Processing, Received, Packed, Picked Up, Not Collected, Cancelled, Sold Out or Unknown | Bilka status code, Order Number |
-| Substitutions | Number of substituted products | List of Original Product, Replacement Product, their Article Numbers, the ordered quantity and the Replacement Product's quantity |
-| Missing Items | Number of products packed short without a replacement | List of Product, Article Number, ordered and missing quantity |
+| Substitutions | Number of substituted products | List of Original Product, Replacement Product, their Article Numbers, the ordered quantity, the Replacement Product's quantity, and each one's price and line total |
+| Missing Items | Number of products packed short without a replacement | List of Product, Article Number, ordered and missing quantity, price and line total |
 | Order Total | What you pay for the order now (DKK) | Ordered Total, difference from the Ordered Total (negative when you pay less), Deposit, Service Fee, Packaging, Delivery Fee, Discount |
+
+Once Bilka has packed the order, the Ordered Total and the difference are added up from the
+order's lines: what the replacements cost more or less than what you ordered, and what was not
+packed at all. Before that, the Ordered Total is Bilka's own estimate, which can be higher than
+the lines add up to when the order has offers.
 | Pickup Slot | Start of the pickup slot (timestamp, Europe/Copenhagen) | Pickup Slot end |
 | Pickup Code | The code you enter at check-in | |
 | Pickup Point | The Bilka store you pick up from | |
@@ -195,14 +200,24 @@ restarts and reloads. Each event carries its data as attributes:
 | | `original_product` | `Arla minimælk 1 l` |
 | | `original_article_number` | `18381` |
 | | `ordered_quantity` | `2` |
+| | `original_price` | `11.95` |
+| | `original_line_total` | `23.9` |
 | | `replacement_product` | `Øko minimælk 1 l` |
 | | `replacement_article_number` | `19753` |
 | | `quantity` | `2` |
+| | `replacement_price` | `13.95` |
+| | `replacement_line_total` | `23.9` |
 | Missing item | `order_number` | `900000000003` |
 | | `product` | `Skyr` |
 | | `article_number` | `932058` |
 | | `ordered_quantity` | `4` |
 | | `missing_quantity` | `2` |
+| | `price` | `15.0` |
+| | `line_total` | `60.0` |
+
+`original_line_total` is what the original product cost as ordered, and `replacement_line_total`
+what you pay for the replacement; Bilka charges the original product's price for a dearer
+replacement. A Missing item's `line_total` is what the line cost as ordered.
 
 An automation that sends a notification for each substitution. `not_from: unavailable` keeps
 it quiet when the entity comes back after a reload or after Bilka was unreachable:

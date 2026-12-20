@@ -109,6 +109,8 @@
       'order_number': '900000000001',
       'ordered_quantity': 2,
       'original_article_number': '1004',
+      'original_line_total': 11.0,
+      'original_price': 5.5,
       'original_product': 'Letmælk',
       'original_size': '1 l',
       'quantity': 3,

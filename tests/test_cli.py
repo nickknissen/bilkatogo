@@ -328,7 +328,7 @@ def test_order_prints_details_and_substitutions(invoke, bilka: FakeBilka) -> Non
         "Pickup Slot   Tue 27/10 12:00-14:00",
         "Pickup Point  Bilka Eksempelby",
         "Pickup Code   12345678",
-        "Ordered Total 512.00 kr",
+        "Ordered Total 500.50 kr",
         "Order Total   509.00 kr",
         "Deposit       0.00 kr",
         "Service Fee   0.00 kr",
@@ -360,7 +360,7 @@ def test_order_shows_the_order_total_breakdown(invoke) -> None:
     assert result.exit_code == 0, result.output
     lines = result.output.splitlines()
     assert lines[lines.index("Pickup Code   11223344") + 1 :] == [
-        "Ordered Total ",
+        "Ordered Total 793.80 kr",
         "Order Total   793.80 kr",
         "Deposit       1.50 kr",
         "Service Fee   39.00 kr",
@@ -375,6 +375,7 @@ def test_order_shows_the_order_total_breakdown(invoke) -> None:
 ORDER_TOTAL_KEYS = (
     "order_total",
     "ordered_total",
+    "packing_change",
     "deposit",
     "service_fee",
     "packaging",
@@ -390,7 +391,8 @@ def test_order_json_includes_the_order_total_breakdown(invoke) -> None:
     details = json.loads(result.output)
     assert {key: details[key] for key in ORDER_TOTAL_KEYS} == {
         "order_total": "793.80",
-        "ordered_total": None,
+        "ordered_total": "793.80",
+        "packing_change": "0.00",
         "deposit": "1.50",
         "service_fee": "39.00",
         "packaging": "0.00",
@@ -430,12 +432,16 @@ def test_order_json_includes_missing_items(invoke) -> None:
             "article_number": "932058",
             "ordered_quantity": 4,
             "missing_quantity": 2,
+            "price": "0.00",
+            "line_total": "14.00",
         },
         {
             "product": "Havregryn",
             "article_number": "1006",
             "ordered_quantity": 1,
             "missing_quantity": 1,
+            "price": "0.00",
+            "line_total": "22.00",
         },
     ]
 
@@ -455,6 +461,8 @@ def test_order_json_output(invoke) -> None:
         "original_article_number": "1001",
         "original_size": "1 kg",
         "ordered_quantity": 4,
+        "original_price": "3.00",
+        "original_line_total": "12.00",
         "replacement_product": "Pærer",
         "replacement_article_number": "1002",
         "replacement_size": "750 g",

@@ -86,11 +86,14 @@ asyncio.run(main())
   Europe/Copenhagen.
 - Amounts are `Decimal` kroner.
 - `OrderDetails.order_total` is the Order Total, broken down into `deposit`, `service_fee`,
-  `packaging`, `delivery_fee` and `discount`. `ordered_total` is what the Order cost when it was
-  placed, looked up in the order history (`None` when it is not among the latest 20 Orders).
-  Pass an `Order` to `get_order` instead of its number to skip that lookup. An `Order` from
-  `get_orders()` has the same `ordered_total` and `order_total`, the latter Bilka's estimate
-  until the Order is Packed.
+  `packaging`, `delivery_fee` and `discount`. `packing_change` is what packing added
+  to or took off the Order, added up from its lines: each Replacement Product's line total less
+  its Original Product's (`Substitution.original_line_total`), less the `line_total` of each
+  Missing Item Bilka packed none of. `ordered_total` is `order_total` without it. An `Order`
+  from `get_orders()` has Bilka's own `ordered_total`, which runs above the lines' on an Order
+  with Offers, and `order_total`, Bilka's estimate until the Order is Packed.
+- `Substitution.original_price` and `MissingItem.price` are the Product's Price; their
+  `original_line_total` and `line_total` are what the line cost as ordered and is not paid.
 - `get_pickup_points()` lists the `PickupPoint`s the Cart can go to, Bilka stores and
   standalone points, each with its `name`, `address`, `zip_code`, `city`, `store_id` and Bilka's
   `id`. It never lists the Home Address, which Bilka lists among them while the Cart is on Home

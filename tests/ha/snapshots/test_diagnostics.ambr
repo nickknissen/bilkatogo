@@ -10,6 +10,8 @@
             'order_number': 'order_1',
             'ordered_quantity': 4,
             'original_article_number': '1001',
+            'original_line_total': 12.0,
+            'original_price': 3.0,
             'original_product': 'Æbler',
             'original_size': '1 kg',
             'quantity': 4,
@@ -23,6 +25,8 @@
             'order_number': 'order_1',
             'ordered_quantity': 2,
             'original_article_number': '1004',
+            'original_line_total': 11.0,
+            'original_price': 5.5,
             'original_product': 'Letmælk',
             'original_size': '1 l',
             'quantity': 3,
@@ -272,11 +276,15 @@
         }),
         'ordered_total': dict({
           '__type': "<class 'decimal.Decimal'>",
-          'repr': "Decimal('512.00')",
+          'repr': "Decimal('500.50')",
         }),
         'packaging': dict({
           '__type': "<class 'decimal.Decimal'>",
           'repr': "Decimal('0.00')",
+        }),
+        'packing_change': dict({
+          '__type': "<class 'decimal.Decimal'>",
+          'repr': "Decimal('8.50')",
         }),
         'pickup_code': '**REDACTED**',
         'pickup_point': dict({
@@ -354,6 +362,14 @@
             }),
             'ordered_quantity': 4,
             'original_article_number': '1001',
+            'original_line_total': dict({
+              '__type': "<class 'decimal.Decimal'>",
+              'repr': "Decimal('12.00')",
+            }),
+            'original_price': dict({
+              '__type': "<class 'decimal.Decimal'>",
+              'repr': "Decimal('3.00')",
+            }),
             'original_product': 'Æbler',
             'original_size': '1 kg',
             'quantity': 4,
@@ -400,6 +416,14 @@
             }),
             'ordered_quantity': 2,
             'original_article_number': '1004',
+            'original_line_total': dict({
+              '__type': "<class 'decimal.Decimal'>",
+              'repr': "Decimal('11.00')",
+            }),
+            'original_price': dict({
+              '__type': "<class 'decimal.Decimal'>",
+              'repr': "Decimal('5.50')",
+            }),
             'original_product': 'Letmælk',
             'original_size': '1 l',
             'quantity': 3,

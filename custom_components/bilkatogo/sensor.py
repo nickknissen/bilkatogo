@@ -67,9 +67,12 @@ def _order_total_attributes(data: BilkaToGoData) -> dict[str, Any] | None:
     order, details, total = data.order, data.details, _order_total(data)
     if order is None or total is None:
         return None
+    # Once the Order's details are read, its Ordered Total is added up from its lines;
+    # until then it is Bilka's estimate from the order history.
+    ordered_total = details.ordered_total if details else order.ordered_total
     attributes = {
-        "ordered_total": float(order.ordered_total),
-        "difference": float(total - order.ordered_total),
+        "ordered_total": float(ordered_total),
+        "difference": float(total - ordered_total),
     }
     if details:
         attributes |= {

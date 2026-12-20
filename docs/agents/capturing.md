@@ -52,5 +52,8 @@ Assumptions from the v1 to v3 plans (2026-10-26) that no capture has settled yet
 
 - **Substitutions after "Pakket".** The integration fires one event per new Substitution and assumes Bilka doesn't change them once the Order is Packed. Compare an Order's `OrderDetails` at Packed and after Picked Up.
 - **`packedPrice` of a Cancelled or Sold Out Order.** It may be 0, which the Order Total sensor would show as the total.
+- **What `orderedPrice` is.** On four Orders (2026-11-15 to 2026-12-20) it was 28.40, 39.25 and 115.55 above what the Order Lines add up to on the three with Offers, and 3.00 below on the one without. The Ordered Total is therefore added up from the lines. Capture the Cart total just before checkout and the order history right after to see what it holds.
+- **Struck-through lines after Picked Up.** The Packing Change counts on a struck-through line keeping its `amount` as ordered. Seen at Packed (2026-12-20) and, for one Substitution at the same price, after Picked Up. Compare the 2026-12-20 Order's `OrderDetails` after Picked Up.
+- **Lines whose price changes without being struck through.** None seen; a weighed product charged by its packed weight would not show in the Packing Change.
 - **Prices per Store.** The model reads Price and Offer from `storeData[<sid>]` on the assumption that Stores can differ. Every captured Product has the same Price at every Store it lists.
 - **`fullCart=1` on `ChangeLineCount`.** Whether it answers with the Cart and saves the read after every change.

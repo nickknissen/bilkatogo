@@ -100,6 +100,8 @@ async def test_captured_substitution_has_sizes_and_prices(bilka: FakeBilka) -> N
             "original_article_number": "74009",
             "original_size": "750 g",
             "ordered_quantity": 1,
+            "original_price": Decimal("15.00"),
+            "original_line_total": Decimal("15.00"),
             "replacement_product": "Klementiner",
             "replacement_article_number": "29516",
             "replacement_size": "900 g",
@@ -139,7 +141,13 @@ async def test_captured_order_with_substitutions_and_a_sold_out_line(
             "article_number": "88307",
             "ordered_quantity": 3,
             "missing_quantity": 3,
+            "price": Decimal("15.00"),
+            "line_total": Decimal("45.00"),
         }
+    ]
+    assert [(s.original_price, s.original_line_total) for s in details.substitutions] == [
+        (Decimal("50.00"), Decimal("100.00")),
+        (Decimal("50.00"), Decimal("50.00")),
     ]
     [sold_out] = [line for line in details.lines if line.name == "Æbleskiver"]
     assert (sold_out.quantity, sold_out.substituted, sold_out.unavailable_reason) == (3, False, "")

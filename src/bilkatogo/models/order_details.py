@@ -42,6 +42,8 @@ class Substitution(BilkaDataClass):
     original_article_number: str
     original_size: str
     ordered_quantity: int
+    original_price: Decimal
+    original_line_total: Decimal
     replacement_product: str
     replacement_article_number: str
     replacement_size: str
@@ -56,6 +58,7 @@ class Substitution(BilkaDataClass):
 
         The Replacement Product's line total is what the customer pays for it, which can be
         less than its Price: Bilka charges the Original Product's price for a dearer one.
+        The Original Product's line total is what it cost as ordered, and is not paid.
         """
         replacement = data["children"][0]
         return cls(
@@ -64,6 +67,8 @@ class Substitution(BilkaDataClass):
             original_article_number=_article_number(data),
             original_size=_size(data),
             ordered_quantity=int(data.get("quantity") or 0),
+            original_price=kroner((data.get("product") or {}).get("price")),
+            original_line_total=kroner(data.get("amount")),
             replacement_product=_product_name(replacement),
             replacement_article_number=_article_number(replacement),
             replacement_size=_size(replacement),
@@ -79,11 +84,17 @@ class MissingItem(BilkaDataClass):
     article_number: str
     ordered_quantity: int
     missing_quantity: int
+    price: Decimal
+    line_total: Decimal
     _raw: dict[str, Any] | None = field(default=None, repr=False)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> MissingItem:
-        """Build from an Order Line that `_classify` found to be a Missing Item."""
+        """Build from an Order Line that `_classify` found to be a Missing Item.
+
+        The line total is Bilka's `amount`. On a line Bilka packed none of it is what the
+        line cost as ordered, and is not paid.
+        """
         ordered = int(data.get("quantity") or 0)
         missing = _quantity(data.get("unavailable_quantity"))
         return cls(
@@ -92,6 +103,8 @@ class MissingItem(BilkaDataClass):
             article_number=_article_number(data),
             ordered_quantity=ordered,
             missing_quantity=missing if 0 < missing < ordered else ordered,
+            price=kroner((data.get("product") or {}).get("price")),
+            line_total=kroner(data.get("amount")),
         )
 
 
@@ -132,7 +145,8 @@ class OrderDetails(BilkaDataClass):
     home_delivery: bool
     pickup_code: PickupCode | None
     order_total: Decimal
-    ordered_total: Decimal | None
+    ordered_total: Decimal
+    packing_change: Decimal
     deposit: Decimal
     service_fee: Decimal
     packaging: Decimal
@@ -144,7 +158,16 @@ class OrderDetails(BilkaDataClass):
     _raw: dict[str, Any] | None = field(default=None, repr=False)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any], ordered_total: Decimal | None = None) -> OrderDetails:
+    def from_dict(cls, data: dict[str, Any]) -> OrderDetails:
+        """Build from Bilka's `order` of `OrderDetails`.
+
+        The Packing Change is added up from the Order Lines: each Replacement Product's line
+        total less its Original Product's, less the line total of each line Bilka packed none
+        of. The Ordered Total is the Order Total without it. Bilka's `orderedPrice` in the
+        order history is not used: it runs above what the lines add up to on an Order with
+        Offers. A Missing Item of the inferred shape (see `MISSING_ITEM_SHAPE_ISSUE`) is left
+        out, as what its `amount` holds is not known.
+        """
         status_code = data.get("status") or ""
         address = data.get("deliveryAddress")
         stat = data.get("stat") or {}
@@ -158,13 +181,17 @@ class OrderDetails(BilkaDataClass):
         lines: list[OrderLine] = []
         substitutions: list[Substitution] = []
         missing_items: list[MissingItem] = []
+        packing_change = Decimal(0).scaleb(-2)
         for category, raw_line in raw_lines:
             kind = _classify(raw_line)
             if isinstance(kind, Substitution):
                 substitutions.append(kind)
+                packing_change += kind.replacement_line_total - kind.original_line_total
             elif isinstance(kind, MissingItem):
                 missing_items.append(kind)
-                if not _is_sold_out(raw_line):
+                if _is_sold_out(raw_line):
+                    packing_change -= kind.line_total
+                else:
                     _LOGGER.warning(
                         "Order %s: %s is a Missing Item whose shape is not yet confirmed; "
                         "please share this line on %s: %s",
@@ -184,6 +211,7 @@ class OrderDetails(BilkaDataClass):
                 )
             substituted = isinstance(kind, Substitution)
             lines.append(OrderLine.from_dict(raw_line, category, substituted=substituted))
+        order_total = kroner(data.get("price"))
         return cls(
             _raw=data,
             order_number=order_number,
@@ -193,8 +221,9 @@ class OrderDetails(BilkaDataClass):
             pickup_point=PickupPoint.from_order(address) if address else None,
             home_delivery=bool((address or {}).get("home_delivery", False)),
             pickup_code=PickupCode.from_dict(address or {}),
-            order_total=kroner(data.get("price")),
-            ordered_total=ordered_total,
+            order_total=order_total,
+            ordered_total=order_total - packing_change,
+            packing_change=packing_change,
             deposit=kroner(stat.get("deposit")),
             service_fee=kroner(stat.get("packing")),
             packaging=kroner(stat.get("packaging_price")),

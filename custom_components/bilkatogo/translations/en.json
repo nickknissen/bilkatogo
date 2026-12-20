@@ -64,6 +64,12 @@
           "ordered_quantity": {
             "name": "Ordered quantity"
           },
+          "original_price": {
+            "name": "Original price"
+          },
+          "original_line_total": {
+            "name": "Original line total"
+          },
           "replacement_product": {
             "name": "Replacement product"
           },
@@ -97,6 +103,12 @@
           },
           "missing_quantity": {
             "name": "Missing quantity"
+          },
+          "price": {
+            "name": "Price"
+          },
+          "line_total": {
+            "name": "Line total"
           }
         }
       }
