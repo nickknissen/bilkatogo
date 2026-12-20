@@ -64,6 +64,12 @@
           "ordered_quantity": {
             "name": "Bestilt antal"
           },
+          "original_price": {
+            "name": "Oprindelig pris"
+          },
+          "original_line_total": {
+            "name": "Oprindelig linjetotal"
+          },
           "replacement_product": {
             "name": "Erstatningsvare"
           },
@@ -97,6 +103,12 @@
           },
           "missing_quantity": {
             "name": "Manglende antal"
+          },
+          "price": {
+            "name": "Pris"
+          },
+          "line_total": {
+            "name": "Linjetotal"
           }
         }
       }

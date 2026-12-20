@@ -61,24 +61,59 @@ async def test_order_without_a_stat_has_a_zero_breakdown(bilka: FakeBilka) -> No
 
 
 @pytest.mark.asyncio
-async def test_ordered_total_comes_from_the_order_history(bilka: FakeBilka) -> None:
-    details = await fetch(bilka, "900000000001")
-
-    assert str(details.ordered_total) == "512.00"
-    assert str(details.order_total) == "509.00"
-
-
-@pytest.mark.asyncio
-async def test_ordered_total_is_unknown_for_an_order_outside_the_history(
+async def test_captured_packing_change_adds_up_substitutions_and_the_sold_out_line(
     bilka: FakeBilka,
 ) -> None:
-    details = await fetch(bilka, CAPTURED)
+    # Captured 2026-12-20: Julemedister replaced by one 11.00 cheaper, Gløgg by one at the
+    # same line total, and 45.00 of Æbleskiver not packed. 1371.65 is also what Bilka had
+    # reserved on the card (`payments`, trimmed from the fixture).
+    details = await fetch(bilka, "900000000006")
 
-    assert details.ordered_total is None
+    assert str(details.order_total) == "1315.65"
+    assert str(details.packing_change) == "-56.00"
+    assert str(details.ordered_total) == "1371.65"
 
 
 @pytest.mark.asyncio
-async def test_current_order_carries_its_ordered_total(bilka: FakeBilka) -> None:
+async def test_ordered_total_is_not_bilkas_ordered_price(bilka: FakeBilka) -> None:
+    # The order history says 512.00 for this Order. Its lines say packing added 8.50:
+    # Minimælk for 19.50 instead of Letmælk for 11.00.
+    details = await fetch(bilka, "900000000001")
+
+    assert str(details.order_total) == "509.00"
+    assert str(details.packing_change) == "8.50"
+    assert str(details.ordered_total) == "500.50"
+
+
+@pytest.mark.asyncio
+async def test_order_packed_as_ordered_has_no_packing_change(bilka: FakeBilka) -> None:
+    details = await fetch(bilka, CAPTURED)
+
+    assert details.packing_change == Decimal("0.00")
+    assert details.ordered_total == details.order_total
+
+
+@pytest.mark.asyncio
+async def test_missing_item_of_the_inferred_shape_is_left_out_of_the_packing_change(
+    bilka: FakeBilka,
+) -> None:
+    # Skyr and Havregryn have the inferred shape (#27), so only the Substitution counts.
+    details = await fetch(bilka, "900000000003")
+
+    assert [item.product for item in details.missing_items] == ["Skyr", "Havregryn"]
+    assert str(details.packing_change) == "8.50"
+
+
+@pytest.mark.asyncio
+async def test_get_order_by_number_does_not_read_the_history(bilka: FakeBilka) -> None:
+    details = await fetch(bilka, "900000000001")
+
+    assert details.order_number == "900000000001"
+    assert bilka.calls("order_history") == []
+
+
+@pytest.mark.asyncio
+async def test_current_order_reads_the_history_once(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
         BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
@@ -88,17 +123,3 @@ async def test_current_order_carries_its_ordered_total(bilka: FakeBilka) -> None
     assert details is not None
     assert str(details.ordered_total) == "456.00"
     assert len(bilka.calls("order_history")) == 1
-
-
-@pytest.mark.asyncio
-async def test_get_order_with_a_known_order_skips_the_history(bilka: FakeBilka) -> None:
-    async with (
-        bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
-    ):
-        [_, collected] = await client.get_orders()
-        history_calls = len(bilka.calls("order_history"))
-        details = await client.get_order(collected)
-
-    assert str(details.ordered_total) == "512.00"
-    assert len(bilka.calls("order_history")) == history_calls

@@ -82,8 +82,9 @@ async def test_order_total_from_received_to_picked_up(
     await next_update(hass, freezer)
     state = order_total(hass, entry)
     assert state.state == "793.80"
-    assert state.attributes["ordered_total"] == 800.0
-    assert state.attributes["difference"] == -6.2
+    # Packed as ordered: the Ordered Total now comes from the lines, not `orderedPrice`.
+    assert state.attributes["ordered_total"] == 793.8
+    assert state.attributes["difference"] == 0.0
     assert {key: state.attributes[key] for key in BREAKDOWN} == BREAKDOWN
 
     set_status(bilka, "Faktureret", 79380)
@@ -94,6 +95,31 @@ async def test_order_total_from_received_to_picked_up(
 
     assert len(bilka.calls("order_history")) == 3
     assert len(bilka.calls("order_details")) == 1
+
+
+async def test_difference_is_what_packing_changed_not_bilkas_ordered_price(
+    hass: HomeAssistant, setup_integration: SetupIntegration, bilka: FakeBilka
+) -> None:
+    """Test a Packed Order's difference is added up from its Order Lines.
+
+    The Order captured 2026-12-20: Bilka's `orderedPrice` was 1487.20, while its lines say
+    packing took 56.00 off 1371.65.
+    """
+    bilka.orders = [
+        {
+            **bilka.orders[0],
+            "orderId": "900000000006",
+            "status": "Pakket",
+            "orderedPrice": 148720,
+            "packedPrice": 131565,
+        }
+    ]
+    entry = await setup_integration()
+
+    state = order_total(hass, entry)
+    assert state.state == "1315.65"
+    assert state.attributes["ordered_total"] == 1371.65
+    assert state.attributes["difference"] == -56.0
 
 
 async def test_received_order_total_is_bilkas_estimate(

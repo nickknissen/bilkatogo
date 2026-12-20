@@ -63,8 +63,12 @@ What the customer pays for the Order as it stands now, products after Discount p
 _Avoid_: Price, amount, invoice, packed price
 
 **Ordered Total**:
-What the Order cost when the customer placed it. The Order Total is compared with it to see what packing changed. Bilka's `orderedPrice` in the order history.
+What the Order cost when the customer placed it: the Order Total without the Packing Change. In the order history it is Bilka's `orderedPrice`, an estimate that runs above what the Order Lines add up to on an Order with Offers.
 _Avoid_: Checkout price, original price
+
+**Packing Change**:
+What packing added to or took off the Order: each Replacement Product's line total less its Original Product's, less the line total of each Order Line Bilka packed none of. Negative when the customer pays less. Added up from the Order Lines, never from `orderedPrice`.
+_Avoid_: Difference, price change
 
 **Deposit**:
 The bottle and can deposit added to the Order Total, shown on the website as "Pant". Bilka's `stat.deposit` on the Order and the Cart.

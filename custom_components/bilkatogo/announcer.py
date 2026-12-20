@@ -20,6 +20,8 @@ def substitution_data(substitution: Substitution) -> dict[str, Any]:
         "original_article_number": substitution.original_article_number,
         "original_size": substitution.original_size,
         "ordered_quantity": substitution.ordered_quantity,
+        "original_price": float(substitution.original_price),
+        "original_line_total": float(substitution.original_line_total),
         "replacement_product": substitution.replacement_product,
         "replacement_article_number": substitution.replacement_article_number,
         "replacement_size": substitution.replacement_size,
@@ -36,6 +38,8 @@ def missing_item_data(item: MissingItem) -> dict[str, Any]:
         "article_number": item.article_number,
         "ordered_quantity": item.ordered_quantity,
         "missing_quantity": item.missing_quantity,
+        "price": float(item.price),
+        "line_total": float(item.line_total),
     }
 
 

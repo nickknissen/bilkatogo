@@ -21,12 +21,21 @@ from tests.ha.conftest import SetupIntegration, event_entity_id, fired
 ORDER_NUMBER = "900000000003"
 
 MISSING_ITEMS = [
-    {"product": "Skyr", "article_number": "932058", "ordered_quantity": 4, "missing_quantity": 2},
+    {
+        "product": "Skyr",
+        "article_number": "932058",
+        "ordered_quantity": 4,
+        "missing_quantity": 2,
+        "price": 0.0,
+        "line_total": 14.0,
+    },
     {
         "product": "Havregryn",
         "article_number": "1006",
         "ordered_quantity": 1,
         "missing_quantity": 1,
+        "price": 0.0,
+        "line_total": 22.0,
     },
 ]
 
