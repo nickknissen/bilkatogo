@@ -129,6 +129,7 @@ class FakeBilka:
                     "order_details_missing.json",
                     "order_details_captured.json",
                     "order_details_substituted_captured.json",
+                    "order_details_sold_out_and_substituted_captured.json",
                 ],
             )
         }

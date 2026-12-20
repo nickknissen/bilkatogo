@@ -1,0 +1,530 @@
+{
+  "order": {
+    "orderId": "900000000006",
+    "status": "Pakket",
+    "deliveryDate": "2026-12-20",
+    "deliveryInterval": {
+      "start": "12:00:00",
+      "end": "14:00:00"
+    },
+    "deliveryAddress": {
+      "recipient_name": "",
+      "location": "Bilka Vejle",
+      "zipCode": "7100",
+      "city": "Vejle",
+      "floor": null,
+      "door": null,
+      "address": "Solkilde Alle 2",
+      "youtube_id": "0x1lov-hdMI",
+      "lat": "55.724723",
+      "lng": "9.581144",
+      "order_pickup_code": "12345678",
+      "facility": 3,
+      "home_delivery": false,
+      "deliveryPointId": null,
+      "deliveryPointText": null,
+      "deliveryComment": null,
+      "doorcode": null
+    },
+    "price": 131565,
+    "stat": {
+      "amount": 89,
+      "diff": 64,
+      "price": 131565,
+      "price_vat": 26313,
+      "serv_amount": 0,
+      "serv_diff": 0,
+      "serv_price": 0,
+      "prod_amount": 87,
+      "prod_amount_no_deposits": 82,
+      "prod_diff": 66,
+      "prod_price": 127665,
+      "ageCode": 1,
+      "verified_ageCode": 1,
+      "promo": 53550,
+      "oos": false,
+      "has_replacements": true,
+      "blockedByHoliday": false,
+      "deposit": 1350,
+      "deposit_amount": 5,
+      "deposit_diff": 4,
+      "delivery_price": 0,
+      "is_member": 0,
+      "membership_offer_discount": 0,
+      "personalized_offer_discount": 0,
+      "packing": 3900,
+      "packaging_price": 0,
+      "price_no_promo": 179365,
+      "subtotal_no_promo": 179865,
+      "uncollected_fee": null,
+      "global_discounts": [],
+      "vouchers": [],
+      "minimum_left": 0,
+      "minimum_left_text": "",
+      "delivery_comment": null,
+      "specifications": [
+        {
+          "text": "Pant, 5 enheder",
+          "value": 1350
+        },
+        {
+          "text": "Pakkeservice",
+          "value": 3900
+        },
+        {
+          "text": "Emballage",
+          "value": 0
+        }
+      ]
+    },
+    "lines": [
+      {
+        "headline": "Frost",
+        "type": "",
+        "lines": [
+          {
+            "orderlines": [
+              {
+                "quantity": 3,
+                "amount": 4500,
+                "net_unitprice": 1500,
+                "unitprice": 1500,
+                "sort": 316141090,
+                "product": {
+                  "objectID": 88307,
+                  "erpProductID": "92797141-EA",
+                  "name": "Æbleskiver",
+                  "link": "",
+                  "article": "92797141",
+                  "price": 1500,
+                  "brand": "Salling",
+                  "subBrand": "",
+                  "countryOfOrigin": [],
+                  "units": 560,
+                  "unitsOfMeasure": "g",
+                  "unitsOfMeasurePrice": 2679,
+                  "unitsOfMeasureOfferPrice": 0,
+                  "unitsOfMeasurePriceUnit": "Kg.",
+                  "properties": [],
+                  "attributes": [
+                    {
+                      "attributeID": "frozenLabel",
+                      "attributeName": "Frost",
+                      "attributeIconID": "frost",
+                      "attributeNameAndIcon": "Frost > frost"
+                    }
+                  ],
+                  "productType": "Æbleskiver",
+                  "multipromo": 0,
+                  "imageGUIDs": {
+                    "1": "e461bd01-b62d-487c-abc6-51ea5f65e978",
+                    "11": "e461bd01-b62d-487c-abc6-51ea5f65e978"
+                  },
+                  "categories": {
+                    "lvl0": [
+                      "Frost"
+                    ],
+                    "lvl1": [
+                      "Frost > Brød og kager"
+                    ],
+                    "lvl2": []
+                  },
+                  "blockedByHoliday": false,
+                  "msg": "Skarp pris",
+                  "cpOffer": false,
+                  "cpOfferPrice": null,
+                  "cpOfferAmount": 0,
+                  "cpOfferId": 0,
+                  "cpOfferMsg": "",
+                  "offerMax": 0,
+                  "offerMaxDescription": "",
+                  "ageCode": 0
+                },
+                "unavailable_reason": "",
+                "discounts": [],
+                "deposits": [],
+                "replacement": null,
+                "returns": [],
+                "pickedCountryOfOrigin": "",
+                "comment": "",
+                "strikethrough": true,
+                "tagline": "udsolgt",
+                "children": []
+              }
+            ],
+            "discounts": []
+          },
+          {
+            "orderlines": [
+              {
+                "quantity": 1,
+                "amount": 1200,
+                "net_unitprice": 1200,
+                "unitprice": 1200,
+                "sort": 316139598,
+                "product": {
+                  "objectID": 155071,
+                  "erpProductID": "10322669-EA",
+                  "name": "Fuldkornsmøllehjul",
+                  "link": "",
+                  "article": "10322669",
+                  "price": 1200,
+                  "brand": "Hatting",
+                  "subBrand": "",
+                  "countryOfOrigin": [],
+                  "units": 0.42,
+                  "unitsOfMeasure": "kg",
+                  "unitsOfMeasurePrice": 2857,
+                  "unitsOfMeasureOfferPrice": 0,
+                  "unitsOfMeasurePriceUnit": "Kg.",
+                  "properties": [
+                    "Fuldkorn",
+                    "Nøglehul"
+                  ],
+                  "attributes": [
+                    {
+                      "attributeID": "WholeGrainLabel",
+                      "attributeName": "Fuldkornsmærket",
+                      "attributeIconID": "fuldkornsmaerket",
+                      "attributeNameAndIcon": "Fuldkornsmærket > fuldkornsmaerket"
+                    },
+                    {
+                      "attributeID": "KeyholeLabel",
+                      "attributeName": "Nøglehulsmærket",
+                      "attributeIconID": "noeglehulsmaerket",
+                      "attributeNameAndIcon": "Nøglehulsmærket > noeglehulsmaerket"
+                    },
+                    {
+                      "attributeID": "frozenLabel",
+                      "attributeName": "Frost",
+                      "attributeIconID": "frost",
+                      "attributeNameAndIcon": "Frost > frost"
+                    }
+                  ],
+                  "productType": "Rundstykker",
+                  "multipromo": 0,
+                  "imageGUIDs": {
+                    "1": "77421708299b0e502c583e2062c361e6",
+                    "11": "77421708299b0e502c583e2062c361e6"
+                  },
+                  "categories": {
+                    "lvl0": [
+                      "Frost"
+                    ],
+                    "lvl1": [
+                      "Frost > Brød og kager"
+                    ],
+                    "lvl2": [
+                      "Frost > Brød og kager > Brød"
+                    ]
+                  },
+                  "blockedByHoliday": false,
+                  "msg": "Skarp pris",
+                  "cpOffer": false,
+                  "cpOfferPrice": null,
+                  "cpOfferAmount": 0,
+                  "cpOfferId": 0,
+                  "cpOfferMsg": "",
+                  "offerMax": 0,
+                  "offerMaxDescription": "",
+                  "ageCode": 0
+                },
+                "unavailable_reason": "",
+                "discounts": [],
+                "deposits": [],
+                "replacement": null,
+                "returns": [],
+                "pickedCountryOfOrigin": "",
+                "comment": "",
+                "strikethrough": null,
+                "tagline": null,
+                "children": []
+              }
+            ],
+            "discounts": []
+          }
+        ]
+      },
+      {
+        "headline": "Drikkevarer",
+        "type": "",
+        "lines": [
+          {
+            "orderlines": [
+              {
+                "quantity": 2,
+                "amount": 10000,
+                "net_unitprice": 5000,
+                "unitprice": 5000,
+                "sort": 316141243,
+                "product": {
+                  "objectID": 144801,
+                  "erpProductID": "10824368-EA",
+                  "name": "Gløgg",
+                  "link": "",
+                  "article": "10824368",
+                  "price": 5000,
+                  "brand": "Blossa",
+                  "subBrand": "",
+                  "countryOfOrigin": [],
+                  "units": 200,
+                  "unitsOfMeasure": "cl",
+                  "unitsOfMeasurePrice": 2500,
+                  "unitsOfMeasureOfferPrice": 0,
+                  "unitsOfMeasurePriceUnit": "L.",
+                  "properties": [],
+                  "attributes": [],
+                  "productType": "Glögg",
+                  "multipromo": 0,
+                  "imageGUIDs": {
+                    "1": "3f7869faa732c73c6390396f17d9b106",
+                    "7": "2b960fb91dec6f1d0ebbddb44a10bde9",
+                    "11": "3f7869faa732c73c6390396f17d9b106"
+                  },
+                  "categories": {
+                    "lvl0": [
+                      "Drikke"
+                    ],
+                    "lvl1": [
+                      "Drikke > Vin"
+                    ],
+                    "lvl2": [
+                      "Drikke > Vin > Diverse"
+                    ]
+                  },
+                  "blockedByHoliday": false,
+                  "msg": "",
+                  "cpOffer": false,
+                  "cpOfferPrice": null,
+                  "cpOfferAmount": 0,
+                  "cpOfferId": 0,
+                  "cpOfferMsg": "",
+                  "offerMax": 0,
+                  "offerMaxDescription": "",
+                  "ageCode": 2
+                },
+                "unavailable_reason": "",
+                "discounts": [],
+                "deposits": [],
+                "replacement": null,
+                "returns": [],
+                "pickedCountryOfOrigin": "",
+                "comment": "",
+                "strikethrough": true,
+                "tagline": "erstattet",
+                "children": [
+                  {
+                    "quantity": 2,
+                    "amount": 10000,
+                    "net_unitprice": 5000,
+                    "unitprice": 9900,
+                    "sort": 316141243,
+                    "product": {
+                      "objectID": 179638,
+                      "erpProductID": "11096731-EA",
+                      "name": "Hvidvinsgløgg",
+                      "link": "https://www.bilkatogo.dk/produkt/hvidvinsglogg/179638",
+                      "article": "11096731",
+                      "price": 9900,
+                      "brand": "Blossa",
+                      "subBrand": "",
+                      "countryOfOrigin": [],
+                      "units": 200,
+                      "unitsOfMeasure": "cl",
+                      "unitsOfMeasurePrice": 4950,
+                      "unitsOfMeasureOfferPrice": 0,
+                      "unitsOfMeasurePriceUnit": "L.",
+                      "properties": [],
+                      "attributes": [],
+                      "productType": "Glögg",
+                      "multipromo": 0,
+                      "imageGUIDs": {
+                        "1": "d5e4e2c61cb8e780514c8daf5ee2eb8d",
+                        "11": "d5e4e2c61cb8e780514c8daf5ee2eb8d"
+                      },
+                      "categories": {
+                        "lvl0": [
+                          "Drikke"
+                        ],
+                        "lvl1": [
+                          "Drikke > Vin"
+                        ],
+                        "lvl2": [
+                          "Drikke > Vin > Diverse"
+                        ]
+                      },
+                      "blockedByHoliday": false,
+                      "msg": "",
+                      "cpOffer": false,
+                      "cpOfferPrice": null,
+                      "cpOfferAmount": 0,
+                      "cpOfferId": 0,
+                      "cpOfferMsg": "",
+                      "offerMax": 0,
+                      "offerMaxDescription": "",
+                      "ageCode": 1
+                    },
+                    "unavailable_reason": "",
+                    "discounts": [],
+                    "deposits": [],
+                    "replacement": null,
+                    "returns": [],
+                    "pickedCountryOfOrigin": "",
+                    "comment": "",
+                    "strikethrough": false,
+                    "tagline": null,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "discounts": []
+          }
+        ]
+      },
+      {
+        "headline": "Kød & fisk",
+        "type": "",
+        "lines": [
+          {
+            "orderlines": [
+              {
+                "quantity": 1,
+                "amount": 5000,
+                "net_unitprice": 5000,
+                "unitprice": 5000,
+                "sort": 316142290,
+                "product": {
+                  "objectID": 145602,
+                  "erpProductID": "10887623-EA",
+                  "name": "Julemedister",
+                  "link": "",
+                  "article": "10887623",
+                  "price": 5000,
+                  "brand": "Ludvig",
+                  "subBrand": "",
+                  "countryOfOrigin": [
+                    "Danmark"
+                  ],
+                  "units": 800,
+                  "unitsOfMeasure": "g",
+                  "unitsOfMeasurePrice": 6250,
+                  "unitsOfMeasureOfferPrice": 0,
+                  "unitsOfMeasurePriceUnit": "Kg.",
+                  "properties": [],
+                  "attributes": [],
+                  "productType": "Medister",
+                  "multipromo": 0,
+                  "imageGUIDs": {
+                    "1": "631f8a5c-b09f-404e-b315-cbd00f90fe96",
+                    "11": "631f8a5c-b09f-404e-b315-cbd00f90fe96"
+                  },
+                  "categories": {
+                    "lvl0": [
+                      "Kød og fisk"
+                    ],
+                    "lvl1": [
+                      "Kød og fisk > Svinekød"
+                    ],
+                    "lvl2": [
+                      "Kød og fisk > Svinekød > Svinemørbrad, stege, koteletter m.m."
+                    ]
+                  },
+                  "blockedByHoliday": false,
+                  "msg": "Se Her",
+                  "cpOffer": false,
+                  "cpOfferPrice": null,
+                  "cpOfferAmount": 0,
+                  "cpOfferId": 0,
+                  "cpOfferMsg": "",
+                  "offerMax": 0,
+                  "offerMaxDescription": "",
+                  "ageCode": 0
+                },
+                "unavailable_reason": "",
+                "discounts": [],
+                "deposits": [],
+                "replacement": null,
+                "returns": [],
+                "pickedCountryOfOrigin": "",
+                "comment": "",
+                "strikethrough": true,
+                "tagline": "erstattet",
+                "children": [
+                  {
+                    "quantity": 1,
+                    "amount": 3900,
+                    "net_unitprice": 3900,
+                    "unitprice": 4900,
+                    "sort": 316142290,
+                    "product": {
+                      "objectID": 124809,
+                      "erpProductID": "898474-EA",
+                      "name": "Julemedister (OBS 1 dags holdbarhed)",
+                      "link": "https://www.bilkatogo.dk/produkt/julemedister-obs-1-dags-holdbarhed/124809",
+                      "article": "898474",
+                      "price": 3900,
+                      "brand": "Pølsemageriet",
+                      "subBrand": "",
+                      "countryOfOrigin": [],
+                      "units": 800,
+                      "unitsOfMeasure": "g",
+                      "unitsOfMeasurePrice": 4875,
+                      "unitsOfMeasureOfferPrice": 0,
+                      "unitsOfMeasurePriceUnit": "Kg.",
+                      "properties": [],
+                      "attributes": [],
+                      "productType": "Pølser",
+                      "multipromo": 0,
+                      "imageGUIDs": {
+                        "1": "bdb8da470d66565ba011b0d1d5300e1c",
+                        "7": "8f6c31ad6a1815922c1d8d11e5f524a2",
+                        "11": "bdb8da470d66565ba011b0d1d5300e1c"
+                      },
+                      "categories": {
+                        "lvl0": [
+                          "Kød og fisk"
+                        ],
+                        "lvl1": [
+                          "Kød og fisk > Fjerkræ"
+                        ],
+                        "lvl2": [
+                          "Kød og fisk > Fjerkræ > Nuggets, kyllingespyd m.m."
+                        ]
+                      },
+                      "blockedByHoliday": false,
+                      "msg": "Skarp pris",
+                      "cpOffer": false,
+                      "cpOfferPrice": null,
+                      "cpOfferAmount": 0,
+                      "cpOfferId": 0,
+                      "cpOfferMsg": "",
+                      "offerMax": 0,
+                      "offerMaxDescription": "",
+                      "ageCode": 0
+                    },
+                    "unavailable_reason": "",
+                    "discounts": [],
+                    "deposits": [],
+                    "replacement": null,
+                    "returns": [],
+                    "pickedCountryOfOrigin": "",
+                    "comment": "",
+                    "strikethrough": false,
+                    "tagline": null,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "discounts": []
+          }
+        ]
+      }
+    ]
+  },
+  "eid": -1,
+  "uid": 900001,
+  "tid": "00000000-0000-0000-0000-000000000000",
+  "info_object": null
+}

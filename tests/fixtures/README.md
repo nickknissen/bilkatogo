@@ -28,6 +28,17 @@ Real Bilka responses, redacted (see `docs/agents/capturing.md`), except the synt
 
 ## Notes on real captures
 
+- `order_details_sold_out_and_substituted_captured.json`: `OrderDetails` of an Order at
+  "Pakket", captured 2026-12-20 through the library's session with `--raw --redact`, before
+  pickup. Trimmed from 65 Order Lines to four and to the fields the other Order captures keep
+  (no `payments`, `transact`, `receipt_content`, `ordered`, `pickupzone`); `stat` and `price`
+  are the whole Order's. Two Substitutions (Gløgg, Julemedister), one untouched line and one
+  line Bilka could not pack at all: 3 Æbleskiver with `strikethrough: true`, `tagline:
+  "udsolgt"`, `unavailable_reason: ""`, `replacement: null`, no `children`, and its `quantity`
+  and `amount` as ordered. No `unavailable_quantity` anywhere, and `stat.oos` is `false`. The
+  library reads that line as a Missing Item with all 3 missing. A line packed partly short has
+  not been captured (#27), so `order_details_missing.json` stays for that shape.
+
 - `recipes/`: bilkatogo.dk's public Recipe pages, captured 2026-11-08 without logging in, website
   build `1793920097` (the same build handle-mcp captured on 2026-11-06). `<name>.payload.js` is
   `GET /_nuxt/static/1793920097/inspiration/opskrifter/<path>/payload.js` as received, for `""`

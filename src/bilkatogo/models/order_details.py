@@ -28,9 +28,11 @@ class PickupCode(BilkaDataClass):
 _LOGGER = logging.getLogger(__name__)
 
 SUBSTITUTED_TAGLINE = "erstattet"
+SOLD_OUT_TAGLINE = "udsolgt"
 
-# The Missing Item shape is inferred from a synthetic fixture. Every Missing Item is logged with
-# its raw line until a real capture confirms the shape; then only the unclassified log stays.
+# A line Bilka packed none of is captured (`_is_sold_out`). A line packed partly short is not:
+# its shape is inferred from a synthetic fixture, and such a Missing Item is logged with its
+# raw line until a real capture confirms the shape.
 MISSING_ITEM_SHAPE_ISSUE = "https://github.com/nickknissen/bilkatogo/issues/27"
 
 
@@ -162,14 +164,15 @@ class OrderDetails(BilkaDataClass):
                 substitutions.append(kind)
             elif isinstance(kind, MissingItem):
                 missing_items.append(kind)
-                _LOGGER.warning(
-                    "Order %s: %s is a Missing Item whose shape is not yet confirmed; "
-                    "please share this line on %s: %s",
-                    order_number,
-                    kind.product,
-                    MISSING_ITEM_SHAPE_ISSUE,
-                    _json(raw_line),
-                )
+                if not _is_sold_out(raw_line):
+                    _LOGGER.warning(
+                        "Order %s: %s is a Missing Item whose shape is not yet confirmed; "
+                        "please share this line on %s: %s",
+                        order_number,
+                        kind.product,
+                        MISSING_ITEM_SHAPE_ISSUE,
+                        _json(raw_line),
+                    )
             elif raw_line.get("unavailable_reason"):
                 _LOGGER.warning(
                     "Order %s: %s is unavailable (%s) but neither a Substitution nor a "
@@ -207,14 +210,28 @@ def _classify(data: dict[str, Any]) -> Substitution | MissingItem | None:
     """Decide once what an Order Line is: a Substitution, a Missing Item, or neither.
 
     A Substitution is struck through, tagged "erstattet" and has its Replacement Product as
-    a child. A Missing Item is unavailable with no Replacement Product and no child.
+    a child. A Missing Item has no child and is either struck through and tagged "udsolgt"
+    (captured: none of it was packed) or unavailable with no Replacement Product (inferred).
     """
     children = data.get("children")
     if data.get("strikethrough") and data.get("tagline") == SUBSTITUTED_TAGLINE and children:
         return Substitution.from_dict(data)
+    if _is_sold_out(data):
+        return MissingItem.from_dict(data)
     if data.get("unavailable_reason") and not data.get("replacement") and not children:
         return MissingItem.from_dict(data)
     return None
+
+
+def _is_sold_out(data: dict[str, Any]) -> bool:
+    """Whether Bilka marks the Order Line as one it packed none of, as captured 2026-12-20:
+    struck through, tagged "udsolgt", no child, `unavailable_reason` empty and `quantity` and
+    `amount` still as ordered."""
+    return bool(
+        data.get("strikethrough")
+        and data.get("tagline") == SOLD_OUT_TAGLINE
+        and not data.get("children")
+    )
 
 
 def _json(data: dict[str, Any]) -> str:
