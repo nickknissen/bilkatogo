@@ -112,6 +112,42 @@ async def test_captured_substitution_has_sizes_and_prices(bilka: FakeBilka) -> N
     assert details.missing_items == []
 
 
+@pytest.mark.asyncio
+async def test_captured_order_with_substitutions_and_a_sold_out_line(
+    bilka: FakeBilka, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Captured 2026-12-20 at Packed: two Substitutions and 3 Æbleskiver Bilka could not pack.
+    with caplog.at_level(logging.WARNING, logger="bilkatogo"):
+        details = await fetch(bilka, "900000000006")
+
+    assert [
+        (s.original_product, s.ordered_quantity, s.replacement_product, s.quantity)
+        for s in details.substitutions
+    ] == [
+        ("Gløgg", 2, "Hvidvinsgløgg", 2),
+        ("Julemedister", 1, "Julemedister (OBS 1 dags holdbarhed)", 1),
+    ]
+    assert [s.replacement_line_total for s in details.substitutions] == [
+        Decimal("100.00"),
+        Decimal("39.00"),
+    ]
+    # Bilka marks the sold-out line with a struck-through "udsolgt" tagline, an empty
+    # `unavailable_reason` and no child.
+    assert [dict(m) for m in details.missing_items] == [
+        {
+            "product": "Æbleskiver",
+            "article_number": "88307",
+            "ordered_quantity": 3,
+            "missing_quantity": 3,
+        }
+    ]
+    [sold_out] = [line for line in details.lines if line.name == "Æbleskiver"]
+    assert (sold_out.quantity, sold_out.substituted, sold_out.unavailable_reason) == (3, False, "")
+    assert details.missing_items[0]._raw == sold_out._raw
+    # The shape is confirmed, so the line is not logged for #27.
+    assert caplog.records == []
+
+
 @pytest.mark.parametrize(
     ("units", "unit_of_measure", "size"),
     [(None, "g", ""), (500, None, ""), (0, "g", ""), (1.5, "l", "1,5 l"), (6, "stk", "6 stk")],
