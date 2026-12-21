@@ -1,8 +1,10 @@
 {
   "domain": "bilkatogo",
   "name": "BilkaToGo",
+  "categories": ["productivity_information.shopping_groceries"],
   "codeowners": ["@nickknissen"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "documentation": "https://github.com/nickknissen/bilkatogo",
   "integration_type": "service",
   "iot_class": "cloud_polling",
