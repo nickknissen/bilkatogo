@@ -10,6 +10,6 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/nickknissen/bilkatogo/issues",
   "loggers": ["bilkatogo"],
-  "requirements": ["bilkatogo==0.15.0"],
-  "version": "0.15.0"
+  "requirements": ["bilkatogo==1.0.0"],
+  "version": "1.0.0"
 }
