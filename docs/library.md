@@ -91,9 +91,17 @@ asyncio.run(main())
   to or took off the Order, added up from its lines: each Replacement Product's line total less
   its Original Product's (`Substitution.original_line_total`), less the `line_total` of each
   Missing Item Bilka packed none of. `ordered_total` is `order_total` without it. An `Order`
-  from `get_orders()` has no Ordered Total. Its `ordered_price` is Bilka's own figure from the
-  order history, which runs above the lines' on an Order with Offers, and its `order_total` is
-  Bilka's estimate until the Order is Packed.
+  from `get_orders()` has no Ordered Total: Bilka's own figure in the order history is not it,
+  and is left out until it is known what it is (#118). Its `order_total` is Bilka's estimate
+  until the Order is Packed.
+- Two values are provisional, because no real answer from Bilka has shown them yet. Their
+  names and types are settled; the numbers may be corrected in a minor release once a capture
+  shows them, and `unconfirmed` (below) says when an Order has one:
+  - `MissingItem.missing_quantity` when Bilka packed only some of a line. A line it packed
+    none of is captured: all of it is missing.
+  - The parts of `discount`, on an Order and on the Cart, that come from a personal offer or a
+    voucher, and any global discount, which is not added in at all. Offers and the membership
+    discount are captured.
 - `OrderDetails.unconfirmed` and `Order.unconfirmed` list what Bilka sent in a shape no real
   capture has confirmed, so that what the client reports for it may be wrong: a Missing Item
   packed partly short, an Order Line marked in a way the client does not know, a personal

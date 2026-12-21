@@ -78,6 +78,8 @@ class MissingItem(BilkaDataClass):
     article_number: str
     ordered_quantity: int
     missing_quantity: int
+    """Provisional when Bilka packed only some of the line: no capture shows where it says
+    how many (#27). All of the line is missing when it packed none, which is captured."""
     price: Decimal
     line_total: Decimal
     _raw: dict[str, Any] | None = field(default=None, repr=False)

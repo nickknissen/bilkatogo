@@ -187,7 +187,6 @@ def test_orders_json_output(invoke) -> None:
         },
         "home_delivery": False,
         "delivered": False,
-        "ordered_price": "456.00",
         "order_total": "449.00",
         "content": "Æbler, Havregryn, Letmælk",
     }
@@ -203,8 +202,9 @@ def test_orders_json_shows_bilkas_estimate_before_packing(invoke, bilka: FakeBil
     assert result.exit_code == 0, result.output
     [received] = json.loads(result.output)
     assert received["status"] == "received"
-    assert received["ordered_price"] == "876.53"
     assert received["order_total"] == "859.98"
+    # Bilka's `orderedPrice`, 876.53 here, is not passed on (#118).
+    assert "876.53" not in result.output
 
 
 def test_orders_without_a_session_prompts_for_the_password(
