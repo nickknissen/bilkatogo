@@ -71,8 +71,8 @@ Ready for pickup is on while the Current Order is Packed.
 
 Once Bilka has packed the order, the Ordered Total and the difference are added up from the
 order's lines: what the replacements cost more or less than what you ordered, and what was not
-packed at all. Before that, the Ordered Total is Bilka's own estimate, which can be higher than
-the lines add up to when the order has offers.
+packed at all. Before that nothing has changed yet, so the Ordered Total is the Order Total and
+the difference is 0.
 | Pickup Slot | Start of the pickup slot (timestamp, Europe/Copenhagen) | Pickup Slot end |
 | Pickup Code | The code you enter at check-in | |
 | Pickup Point | The Bilka store you pick up from | |

@@ -74,8 +74,9 @@ async def test_order_total_from_received_to_picked_up(
     assert state.state == "799.00"
     assert state.attributes["device_class"] == "monetary"
     assert state.attributes["unit_of_measurement"] == "DKK"
-    assert state.attributes["ordered_total"] == 800.0
-    assert state.attributes["difference"] == -1.0
+    # Nothing is packed yet, so the Order is as ordered, whatever `orderedPrice` says.
+    assert state.attributes["ordered_total"] == 799.0
+    assert state.attributes["difference"] == 0.0
     assert not BREAKDOWN.keys() & state.attributes.keys()
 
     set_status(bilka, "Pakket", 79380)
@@ -122,17 +123,21 @@ async def test_difference_is_what_packing_changed_not_bilkas_ordered_price(
     assert state.attributes["difference"] == -56.0
 
 
-async def test_received_order_total_is_bilkas_estimate(
+async def test_received_order_has_no_difference_whatever_bilkas_ordered_price_says(
     hass: HomeAssistant, setup_integration: SetupIntegration, bilka: FakeBilka
 ) -> None:
-    """Test a Received Order shows Bilka's estimated Order Total and its Ordered Total."""
+    """Test a Received Order with Offers shows no difference before anything is packed.
+
+    Captured: Bilka's `orderedPrice` was 876.53 for an Order whose total was 859.98, with
+    nothing packed yet.
+    """
     bilka.orders = load_fixture("order_history_received.json")["orders"]
     entry = await setup_integration()
 
     state = order_total(hass, entry)
     assert state.state == "859.98"
-    assert state.attributes["ordered_total"] == 876.53
-    assert state.attributes["difference"] == -16.55
+    assert state.attributes["ordered_total"] == 859.98
+    assert state.attributes["difference"] == 0.0
 
 
 async def test_order_total_is_translated_in_danish_and_english(
