@@ -1106,5 +1106,9 @@
       'unique_id': '**REDACTED**',
       'version': 1,
     }),
+    'unconfirmed': dict({
+      'shapes': dict({
+      }),
+    }),
   })
 # ---

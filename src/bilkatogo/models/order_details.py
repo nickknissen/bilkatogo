@@ -10,6 +10,14 @@ from .base import BilkaDataClass
 from .money import discount, kroner
 from .order import OrderStatus, PickupPoint, PickupSlot
 from .product import size_of
+from .unconfirmed import (
+    UnconfirmedKind,
+    UnconfirmedShape,
+    shareable,
+    unconfirmed_discount,
+    unconfirmed_line,
+    unconfirmed_status,
+)
 
 
 @dataclass
@@ -171,12 +179,7 @@ class OrderDetails(BilkaDataClass):
         status_code = data.get("status") or ""
         address = data.get("deliveryAddress")
         stat = data.get("stat") or {}
-        raw_lines = [
-            (group.get("headline") or "", line)
-            for group in data.get("lines") or []
-            for block in group.get("lines") or []
-            for line in block.get("orderlines") or []
-        ]
+        raw_lines = _raw_lines(data)
         order_number = str(data["orderId"])
         lines: list[OrderLine] = []
         substitutions: list[Substitution] = []
@@ -194,11 +197,11 @@ class OrderDetails(BilkaDataClass):
                 else:
                     _LOGGER.warning(
                         "Order %s: %s is a Missing Item whose shape is not yet confirmed; "
-                        "please share this line on %s: %s",
+                        "please share this line, which leaves out what it is, on %s: %s",
                         order_number,
                         kind.product,
                         MISSING_ITEM_SHAPE_ISSUE,
-                        _json(raw_line),
+                        _json(shareable(raw_line)),
                     )
             elif raw_line.get("unavailable_reason"):
                 _LOGGER.warning(
@@ -207,7 +210,7 @@ class OrderDetails(BilkaDataClass):
                     order_number,
                     _product_name(raw_line),
                     raw_line.get("unavailable_reason"),
-                    _json(raw_line),
+                    _json(shareable(raw_line)),
                 )
             substituted = isinstance(kind, Substitution)
             lines.append(OrderLine.from_dict(raw_line, category, substituted=substituted))
@@ -233,6 +236,40 @@ class OrderDetails(BilkaDataClass):
             substitutions=substitutions,
             missing_items=missing_items,
         )
+
+    @property
+    def unconfirmed(self) -> list[UnconfirmedShape]:
+        """What Bilka sent about this Order in a shape no capture has confirmed, each with a
+        sample that leaves out who the customer is and what they bought.
+
+        What the client reports for these may be wrong. The samples are for reporting the
+        shape, so that it can be confirmed.
+        """
+        data = self._raw or {}
+        found: list[UnconfirmedShape] = []
+        if self.status is OrderStatus.UNKNOWN:
+            found.append(unconfirmed_status(self.status_code))
+        for _, line in _raw_lines(data):
+            kind = _classify(line)
+            if isinstance(kind, MissingItem) and not _is_sold_out(line):
+                found.append(unconfirmed_line(UnconfirmedKind.MISSING_ITEM, line))
+            elif kind is None and (
+                line.get("strikethrough") or line.get("tagline") or line.get("unavailable_reason")
+            ):
+                found.append(unconfirmed_line(UnconfirmedKind.ORDER_LINE, line))
+        if discount_shape := unconfirmed_discount(data.get("stat") or {}):
+            found.append(discount_shape)
+        return found
+
+
+def _raw_lines(data: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Each of Bilka's order lines with the headline of its group."""
+    return [
+        (group.get("headline") or "", line)
+        for group in data.get("lines") or []
+        for block in group.get("lines") or []
+        for line in block.get("orderlines") or []
+    ]
 
 
 def _classify(data: dict[str, Any]) -> Substitution | MissingItem | None:

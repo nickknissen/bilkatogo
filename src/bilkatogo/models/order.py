@@ -9,6 +9,7 @@ from typing import Any
 from ..const import BILKA_TIME_ZONE
 from .base import BilkaDataClass
 from .money import kroner
+from .unconfirmed import UnconfirmedShape, unconfirmed_status
 
 
 class OrderStatus(StrEnum):
@@ -160,6 +161,14 @@ class Order(BilkaDataClass):
     def finished(self) -> bool:
         """Nothing more will happen to this Order."""
         return self.status in _FINISHED_STATUSES
+
+    @property
+    def unconfirmed(self) -> list[UnconfirmedShape]:
+        """What Bilka sent about this Order in a shape no capture has confirmed: an Order
+        Status code the client does not know."""
+        if self.status is OrderStatus.UNKNOWN:
+            return [unconfirmed_status(self.status_code)]
+        return []
 
 
 def _ordered_at(ordered: dict[str, Any] | None) -> datetime | None:

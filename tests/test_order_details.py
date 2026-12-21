@@ -203,8 +203,10 @@ async def test_a_missing_item_is_logged_with_its_raw_line_until_its_shape_is_con
     assert "issues/27" in record.getMessage()
     assert "Havregryn" in record.getMessage()
     assert "900000000002" in record.getMessage()
-    raw_line = orderlines(bilka, "900000000002")[1]
-    assert json.dumps(raw_line, ensure_ascii=False) in record.getMessage()
+    # The line to share says how Bilka built it, not what was bought.
+    shared = record.getMessage().split("issues/27: ")[1]
+    assert json.loads(shared)["unavailable_reason"] == "Udsolgt"
+    assert "Havregryn" not in shared
     assert details.lines[1].unavailable_reason == "Udsolgt"
     assert [item.product for item in details.missing_items] == ["Havregryn"]
     assert details.substitutions == []
@@ -225,7 +227,9 @@ async def test_an_unavailable_line_that_is_neither_is_logged_as_unclassified(
     [record] = caplog.records
     assert "neither a Substitution nor a Missing Item" in record.getMessage()
     assert "Æbler" in record.getMessage()
-    assert json.dumps(line, ensure_ascii=False) in record.getMessage()
+    shared = record.getMessage().split("Missing Item: ")[1]
+    assert json.loads(shared)["unavailable_reason"] == "Udsolgt"
+    assert "Æbler" not in shared
     assert details.lines[0].substituted is False
     assert len(details.substitutions) == 1
     assert details.missing_items == []

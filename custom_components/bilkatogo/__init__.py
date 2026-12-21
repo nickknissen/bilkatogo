@@ -21,6 +21,7 @@ from .entity import account_id
 from .issues import async_update_succeeded
 from .services import async_setup_services
 from .token_storage import HomeAssistantTokenStorage
+from .unconfirmed import async_remove_unconfirmed
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -83,8 +84,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: BilkaToGoConfigEntry) -
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BilkaToGoConfigEntry) -> None:
-    """Delete the entry's stored session, announced items and repair issue."""
+    """Delete the entry's stored session, announced items, samples and repair issues."""
     async_update_succeeded(hass, entry)
+    await async_remove_unconfirmed(hass, entry.entry_id)
     await HomeAssistantTokenStorage(hass, entry.entry_id).async_remove()
     for announcer in announcers(hass, entry.entry_id):
         await announcer.async_remove()

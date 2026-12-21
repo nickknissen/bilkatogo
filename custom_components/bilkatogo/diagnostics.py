@@ -114,6 +114,9 @@ async def async_get_config_entry_diagnostics(
         {
             "entry": entry.as_dict(),
             "data": _text_keys(dataclasses.asdict(data)) if data is not None else None,
+            # Samples of what Bilka sent in a shape not yet confirmed, kept after their
+            # Order is gone from `data`. The library built them without personal data.
+            "unconfirmed": entry.runtime_data.unconfirmed.as_dict(),
         },
         TO_REDACT,
     )

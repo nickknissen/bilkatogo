@@ -93,6 +93,12 @@ asyncio.run(main())
   Missing Item Bilka packed none of. `ordered_total` is `order_total` without it. An `Order`
   from `get_orders()` has Bilka's own `ordered_total`, which runs above the lines' on an Order
   with Offers, and `order_total`, Bilka's estimate until the Order is Packed.
+- `OrderDetails.unconfirmed` and `Order.unconfirmed` list what Bilka sent in a shape no real
+  capture has confirmed, so that what the client reports for it may be wrong: a Missing Item
+  packed partly short, an Order Line marked in a way the client does not know, a personal
+  offer, voucher or global discount, or an unknown Order Status. Each `UnconfirmedShape` has a
+  `kind` and a `sample` made to be shared in an issue: every key, and only values that say
+  neither who the customer is nor what they bought (ADR 0010).
 - `Substitution.original_price` and `MissingItem.price` are the Product's Price; their
   `original_line_total` and `line_total` are what the line cost as ordered and is not paid.
 - `get_pickup_points()` lists the `PickupPoint`s the Cart can go to, Bilka stores and

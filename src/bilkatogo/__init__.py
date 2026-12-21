@@ -46,6 +46,8 @@ from .models import (
     SearchSort,
     SlotAvailability,
     Substitution,
+    UnconfirmedKind,
+    UnconfirmedShape,
 )
 from .token_storage import FileTokenStorage, TokenStorage
 
@@ -95,6 +97,8 @@ __all__ = [
     "SlotAvailability",
     "Substitution",
     "TokenStorage",
+    "UnconfirmedKind",
+    "UnconfirmedShape",
     "UnexpectedResponseError",
     "UnknownCategoryError",
     "UnknownPickupPointError",

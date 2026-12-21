@@ -29,6 +29,7 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .issues import async_update_failed, async_update_succeeded
+from .unconfirmed import UnconfirmedShapes
 
 DETAILS_STATUSES = frozenset(
     {
@@ -98,12 +99,14 @@ class BilkaToGoCoordinator(DataUpdateCoordinator[BilkaToGoData]):
         )
         self.client = client
         self.announcers = announcers(hass, entry.entry_id)
+        self.unconfirmed = UnconfirmedShapes(hass, entry)
         # Back off polling while Bilka fails (backoff_interval).
         self.consecutive_failures = 0
 
     async def _async_setup(self) -> None:
         for announcer in self.announcers:
             await announcer.async_load()
+        await self.unconfirmed.async_load()
 
     async def _async_update_data(self) -> BilkaToGoData:
         try:
@@ -132,6 +135,12 @@ class BilkaToGoCoordinator(DataUpdateCoordinator[BilkaToGoData]):
             ) from err
         self.consecutive_failures = 0
         async_update_succeeded(self.hass, self.config_entry)
+        await self.unconfirmed.async_record(
+            [
+                *(order.unconfirmed if order else []),
+                *(details.unconfirmed if details else []),
+            ]
+        )
         pickup_slots = await self._async_fetch_pickup_slots()
         self.update_interval = polling_interval(order, dt_util.utcnow())
         announced = {}

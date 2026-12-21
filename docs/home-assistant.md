@@ -308,6 +308,14 @@ automation:
   BilkaToGo in the Marketplace. With the latest version already installed, open an
   [issue](https://github.com/nickknissen/bilkatogo/issues) with the diagnostics. The repair
   goes away when an update succeeds.
+- **A repair asks you to help confirm how BilkaToGo reads an order.** Bilka sent something in
+  a form the integration has only guessed how to read: a product packed partly short, an order
+  line marked in a new way, a voucher or personal offer, or a new order status. Everything keeps
+  working, but that part may be shown wrongly. The integration kept a sample of it, with the
+  field names, counts and amounts but without any text or number that says who you are or what
+  you bought. Download the diagnostics, which include the sample, and attach them to an
+  [issue](https://github.com/nickknissen/bilkatogo/issues). You can also ignore the repair; it
+  goes away when BilkaToGo is updated.
 - **The Order Status is Unknown.** Bilka sent a status the integration does not know. Open an
   [issue](https://github.com/nickknissen/bilkatogo/issues) with the Bilka status code from the
   attribute.

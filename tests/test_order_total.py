@@ -80,10 +80,25 @@ async def test_captured_discount_from_offers_is_what_was_saved(bilka: FakeBilka)
     # number of øre, and bilkatogo.dk shows the Order with "Sparet i alt -535,50". Bilka's
     # `price_no_promo` is the page's "varer før besparelser": products only, without the
     # Service Fee, Deposit and paper bag, so it is not the Order Total plus the Discount.
-    # No capture has a membership discount, a personal offer or a voucher yet (#28).
+    # No capture has a personal offer or a voucher yet (#28).
     details = await fetch(bilka, "900000000006")
 
     assert str(details.discount) == "535.50"
+
+
+@pytest.mark.asyncio
+async def test_captured_discount_adds_the_membership_discount_to_offers(
+    bilka: FakeBilka,
+) -> None:
+    # Captured 2026-11-03: `promo` 2955 and `membership_offer_discount` 1500, both positive.
+    # Bilka takes both off: products before savings 860.53, less 44.55, plus the Service
+    # Fee 39.00 and Packaging 5.00, is the Order Total.
+    details = await fetch(bilka, "900000000005")
+
+    assert str(details.discount) == "44.55"
+    assert details.order_total == (
+        Decimal("860.53") - details.discount + details.service_fee + details.packaging
+    )
 
 
 @pytest.mark.asyncio
