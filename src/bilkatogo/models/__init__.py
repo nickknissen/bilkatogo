@@ -26,3 +26,5 @@ from .slots import AvailablePickupSlot as AvailablePickupSlot
 from .slots import ChosenPickupSlot as ChosenPickupSlot
 from .slots import PickupSlots as PickupSlots
 from .slots import SlotAvailability as SlotAvailability
+from .unconfirmed import UnconfirmedKind as UnconfirmedKind
+from .unconfirmed import UnconfirmedShape as UnconfirmedShape

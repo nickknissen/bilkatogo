@@ -15,7 +15,8 @@ from syrupy.filters import props
 from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka
 from tests.ha.conftest import SetupIntegration
 
-VOLATILE = props("entry_id", "created_at", "modified_at")
+# `integration_version` changes with every release.
+VOLATILE = props("entry_id", "created_at", "modified_at", "integration_version")
 
 ORDER_NUMBER = "900000000001"
 

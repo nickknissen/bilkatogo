@@ -273,6 +273,10 @@
     "bilka_changed": {
       "title": "BilkaToGo no longer understands Bilka's answers",
       "description": "The account {account} has not been updated for a day, because Bilka answers in a way the integration does not understand:\n\n{error}\n\nBilka has probably changed its website. Update BilkaToGo in the Marketplace. If you already have the latest version, report the problem and attach the integration's diagnostics. This goes away by itself when an update succeeds."
+    },
+    "unconfirmed_shape": {
+      "title": "Help confirm how BilkaToGo reads an order",
+      "description": "Bilka sent something for the account {account} in a form BilkaToGo has only guessed how to read ({kinds}). The integration keeps working, but what it shows for that part may be wrong.\n\nYou can help: download the integration's diagnostics and attach them to an issue. They hold a sample of what Bilka sent. The sample keeps the field names, counts and amounts, and leaves out all text and numbers that could say who you are or what you bought. The diagnostics as a whole leave out your email, password, name, address, phone number, order numbers and pickup code, but do list the products of your current order.\n\nYou can ignore this. It also goes away when BilkaToGo is updated."
     }
   },
   "selector": {

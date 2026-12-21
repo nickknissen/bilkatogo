@@ -273,6 +273,10 @@
     "bilka_changed": {
       "title": "BilkaToGo forstår ikke længere Bilkas svar",
       "description": "Kontoen {account} er ikke blevet opdateret i et døgn, fordi Bilka svarer på en måde, integrationen ikke forstår:\n\n{error}\n\nBilka har sandsynligvis ændret sin hjemmeside. Opdater BilkaToGo i Marketplace. Har du allerede den nyeste version, så rapportér problemet, og vedhæft integrationens diagnosticering. Dette forsvinder af sig selv, når en opdatering lykkes."
+    },
+    "unconfirmed_shape": {
+      "title": "Hjælp med at bekræfte, hvordan BilkaToGo læser en ordre",
+      "description": "Bilka sendte noget for kontoen {account} i en form, som BilkaToGo kun har gættet, hvordan skal læses ({kinds}). Integrationen virker fortsat, men det, den viser for den del, kan være forkert.\n\nDu kan hjælpe: hent integrationens diagnosticering, og vedhæft den til en fejlrapport. Den indeholder en prøve af det, Bilka sendte. Prøven beholder feltnavne, antal og beløb og udelader al tekst og alle tal, der kunne sige, hvem du er, eller hvad du har købt. Diagnosticeringen som helhed udelader din e-mail, adgangskode, navn, adresse, telefonnummer, ordrenumre og afhentningskode, men viser varerne i din aktuelle ordre.\n\nDu kan ignorere dette. Det forsvinder også, når BilkaToGo opdateres."
     }
   },
   "selector": {
