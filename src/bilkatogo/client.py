@@ -1,5 +1,5 @@
 import json
-from asyncio import sleep
+from asyncio import Lock, sleep
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from types import TracebackType
@@ -178,6 +178,11 @@ class BilkaToGoClient:
         self._jwt: str | None = None
         self._jwt_expires_at: datetime | None = None
         self._login_token: str | None = None
+        # Held while getting a session, so that calls running at the same time renew or log
+        # in once between them. Never held during a shop request.
+        self._session_lock = Lock()
+        # Counts the sessions started, to tell whether a JWT Bilka refused is still current.
+        self._sessions_started = 0
         # The last Home Address seen, by id and zip code only (ADR 0009).
         self._home_address: HomeAddress | None = None
 
@@ -197,7 +202,8 @@ class BilkaToGoClient:
             await self._http.aclose()
 
     async def login(self) -> None:
-        await self._login()
+        async with self._session_lock:
+            await self._login()
 
     async def _login(self) -> str:
         if self._password is None:
@@ -235,6 +241,7 @@ class BilkaToGoClient:
 
     async def _start_session(self, jwt: str) -> None:
         self._jwt = jwt
+        self._sessions_started += 1
         self._jwt_expires_at = datetime.now(UTC) + timedelta(seconds=JWT_LIFETIME_SECONDS)
         await self._save_session()
 
@@ -728,22 +735,37 @@ class BilkaToGoClient:
         return [product for product in products if product is not None]
 
     async def _shop(self, method: str, path: str, params: dict[str, Any]) -> dict[str, Any]:
-        jwt = (
-            self._valid_jwt()
-            or await self._restore_session()
-            or await self._renew_jwt()
-            or await self._login()
-        )
+        jwt, session = await self._session()
         data = await self._shop_request(method, path, params, jwt)
         if data is None or _is_session_expired(data):
-            # Bilka refused a JWT it should accept; only a login with the password is trusted.
-            data = await self._shop_request(method, path, params, await self._login())
+            jwt, _ = await self._session(refused=session)
+            data = await self._shop_request(method, path, params, jwt)
         if data is None or _is_session_expired(data):
             reason = f": {data['msg']}" if data is not None else ""
             raise UnexpectedResponseError(f"{path} rejected a fresh session{reason}")
         if _is_error_body(data):
             raise _ShopRefusedError(path, data["msg"], data.get("eid"))
         return data
+
+    async def _session(self, refused: int | None = None) -> tuple[str, int]:
+        """A JWT for a shop call, and the number of the session it belongs to.
+
+        One call at a time gets a session; a call that waited reuses the JWT the call before
+        it got. `refused` is the session whose JWT Bilka refused though it should accept it:
+        only a login with the password is trusted then, unless another call has started a
+        newer session meanwhile. A failure goes to the call that met it; the next one in line
+        tries for itself.
+        """
+        if refused is None and (jwt := self._valid_jwt()):
+            return jwt, self._sessions_started
+        async with self._session_lock:
+            jwt = None
+            if refused is None:
+                jwt = self._valid_jwt() or await self._restore_session() or await self._renew_jwt()
+            elif refused != self._sessions_started:
+                jwt = self._valid_jwt()
+            jwt = jwt or await self._login()
+            return jwt, self._sessions_started
 
     async def _shop_request(
         self, method: str, path: str, params: dict[str, Any], jwt: str
