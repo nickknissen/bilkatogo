@@ -41,11 +41,12 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev"]
-conflicts = [[{ group = "dev" }, { group = "ha" }]]
+conflicts = [[{ group = "dev" }, { group = "ha" }, { group = "ha-oldest" }]]
 
 # The library supports Python 3.12 and up; Home Assistant, and so its tests, needs 3.14.2.
 [tool.uv.dependency-groups]
 ha = { requires-python = ">=3.14.2" }
+ha-oldest = { requires-python = ">=3.14.2" }
 
 [tool.ruff]
 target-version = "py312"
@@ -91,9 +92,14 @@ dev = [
 ]
 ha = [
     "mypy>=2.4.0",
-    # Pins Home Assistant 2026.11.1. CI's ha-test-oldest job also tests 2026.11.0, the
-    # oldest one hacs.json allows.
-    "pytest-homeassistant==2026.11.1",
+    # Pins Home Assistant 2026.11.1. The bluetooth extra pins the Bluetooth packages that
+    # pytest-homeassistant patches in every test (such as habluetooth) to that release's.
+    "pytest-homeassistant[bluetooth]==2026.11.1",
     "respx>=0.22.0",
     "ty>=0.0.92",
+]
+# The oldest Home Assistant that hacs.json allows, for CI's ha-test-oldest job.
+ha-oldest = [
+    "pytest-homeassistant[bluetooth]==2026.11.0",
+    "respx>=0.22.0",
 ]
