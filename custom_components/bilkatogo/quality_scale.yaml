@@ -76,8 +76,11 @@ rules:
     status: exempt
     comment: The only settings are credentials. Reauthentication updates the password, and another email is another account.
   repair-issues:
-    status: exempt
-    comment: The only problem the user can fix is a changed password, which reauthentication handles.
+    status: done
+    comment: >-
+      Raised when Bilka's answers have been unexpected for a day, which an update of the
+      integration fixes. A changed password is handled by reauthentication; a busy or
+      unreachable Bilka passes by itself.
   stale-devices:
     status: exempt
     comment: Each config entry has one service device, tied to the account.

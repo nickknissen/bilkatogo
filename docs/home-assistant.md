@@ -303,6 +303,11 @@ automation:
 - **The entities are unavailable.** Home Assistant could not reach Bilka, or Bilka answered
   unexpectedly. The integration logs this once and retries on the next poll. If it lasts, check
   that bilkatogo.dk works in a browser.
+- **A repair says BilkaToGo no longer understands Bilka's answers.** Bilka has answered
+  unexpectedly on every update for a day, which usually means it changed its website. Update
+  BilkaToGo in the Marketplace. With the latest version already installed, open an
+  [issue](https://github.com/nickknissen/bilkatogo/issues) with the diagnostics. The repair
+  goes away when an update succeeds.
 - **The Order Status is Unknown.** Bilka sent a status the integration does not know. Open an
   [issue](https://github.com/nickknissen/bilkatogo/issues) with the Bilka status code from the
   attribute.

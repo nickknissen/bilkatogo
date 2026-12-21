@@ -269,6 +269,12 @@
       "message": "Your home address for home delivery is not known yet. Choose home delivery once on bilkatogo.dk, then try again."
     }
   },
+  "issues": {
+    "bilka_changed": {
+      "title": "BilkaToGo no longer understands Bilka's answers",
+      "description": "The account {account} has not been updated for a day, because Bilka answers in a way the integration does not understand:\n\n{error}\n\nBilka has probably changed its website. Update BilkaToGo in the Marketplace. If you already have the latest version, report the problem and attach the integration's diagnostics. This goes away by itself when an update succeeds."
+    }
+  },
   "selector": {
     "search_sort": {
       "options": {

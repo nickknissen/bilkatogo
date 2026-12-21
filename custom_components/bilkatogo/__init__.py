@@ -18,6 +18,7 @@ from .announcer import announcers
 from .const import DOMAIN, PLATFORMS
 from .coordinator import BilkaToGoConfigEntry, BilkaToGoCoordinator
 from .entity import account_id
+from .issues import async_update_succeeded
 from .services import async_setup_services
 from .token_storage import HomeAssistantTokenStorage
 
@@ -82,7 +83,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: BilkaToGoConfigEntry) -
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BilkaToGoConfigEntry) -> None:
-    """Delete the entry's stored session and announced items."""
+    """Delete the entry's stored session, announced items and repair issue."""
+    async_update_succeeded(hass, entry)
     await HomeAssistantTokenStorage(hass, entry.entry_id).async_remove()
     for announcer in announcers(hass, entry.entry_id):
         await announcer.async_remove()
