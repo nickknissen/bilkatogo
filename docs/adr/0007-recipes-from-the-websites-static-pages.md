@@ -6,7 +6,7 @@ The reader reads the build id once from the HTML of `/inspiration/opskrifter/`. 
 
 The parsing rules follow handle-mcp's recipe adapter (2026-11-06), reimplemented: cards come from a page's own grids and carousels (a Recipe's "Lignende opskrifter" is its parent's grid and is left out); the first card's page tells whether a category's cards are Recipes or sub-categories, two deep at most, and a card whose page is gone is skipped; a Recipe's text is the `Paragraph` HTML above "Det skal du bruge", split at `<h2>` headings (below it are similar Recipes and general tips); "4 personer" and "35 minutter" come from `FrontpageUsps`; the Recipe Products are `curatedSkuList`, digits only, since they go into a product search filter.
 
-The module stays apart: `bilkatogo.recipes` is imported only by itself, the CLI's `recipes` commands and `BilkaToGoClient.get_recipe`, so a redesign of bilkatogo.dk breaks Recipes and nothing else. A Recipe's Products are priced through `get_products` and added through `add_items_to_cart`, so ADR 0005 holds: one pack each, Cart writes only, and the CLI asks before adding them.
+The module stays apart: `bilkatogo.recipes` is imported only by itself, the CLI's `recipes` commands and `BilkaToGoClient.get_recipe`, so a redesign of bilkatogo.dk breaks Recipes and nothing else. `from bilkatogo import RecipeReader` works too, and loads the module only then. A Recipe's Products are priced through `get_products` and added through `add_items_to_cart`, so ADR 0005 holds: one pack each, Cart writes only, and the CLI asks before adding them.
 
 ## Consequences
 

@@ -91,8 +91,9 @@ asyncio.run(main())
   to or took off the Order, added up from its lines: each Replacement Product's line total less
   its Original Product's (`Substitution.original_line_total`), less the `line_total` of each
   Missing Item Bilka packed none of. `ordered_total` is `order_total` without it. An `Order`
-  from `get_orders()` has Bilka's own `ordered_total`, which runs above the lines' on an Order
-  with Offers, and `order_total`, Bilka's estimate until the Order is Packed.
+  from `get_orders()` has no Ordered Total. Its `ordered_price` is Bilka's own figure from the
+  order history, which runs above the lines' on an Order with Offers, and its `order_total` is
+  Bilka's estimate until the Order is Packed.
 - `OrderDetails.unconfirmed` and `Order.unconfirmed` list what Bilka sent in a shape no real
   capture has confirmed, so that what the client reports for it may be wrong: a Missing Item
   packed partly short, an Order Line marked in a way the client does not know, a personal
@@ -189,9 +190,32 @@ asyncio.run(main())
 - `get_cart_json()`, `get_order_json(order)`, `get_current_order_json()` and
   `get_pickup_slots_json()` return Bilka's answer untouched; `bilkatogo.redact.redact()` replaces the personal data in it.
 
+## What is public
+
+A release that breaks any of this gets a new major version:
+
+- Every name in `bilkatogo.__all__`: `from bilkatogo import ...`.
+- `BilkaToGoClient`'s and `RecipeReader`'s methods without a leading underscore, with their
+  parameters and what they return.
+- The fields and properties of the data classes they return, `dict(obj)` on them, the members
+  of the enums, and the error classes with their attributes. An enum may gain a member, e.g.
+  an `UnconfirmedKind` or an `OrderStatus`.
+
+Not covered, and free to change in any release:
+
+- How Bilka's answers are read: the `from_dict`, `from_order`, `from_cart`, `from_hit`,
+  `from_interval`, `from_delivery_address` and `between` constructors on the data classes, and
+  their `_raw`.
+- What the `get_*_json()` methods return and what `UnconfirmedShape.sample` holds: both are
+  Bilka's own shapes.
+- Modules below the package (`bilkatogo.client`, `bilkatogo.models`, `bilkatogo.recipes`, ...):
+  import from `bilkatogo` itself. `bilkatogo.redact.redact` is the one exception.
+- The saved session's format. A newer release reads an older session; the reverse logs in again.
+- Error messages, and log output.
+
 ## Recipes
 
-`bilkatogo.recipes.RecipeReader(http_client=None)` reads Bilka's Recipes from bilkatogo.dk's
+`bilkatogo.RecipeReader(http_client=None)` reads Bilka's Recipes from bilkatogo.dk's
 public pages, without logging in. It is an async context manager, like the client.
 
 - `madplan()` returns this week's Madplan, seven `Recipe`s from Monday to Sunday, each with its

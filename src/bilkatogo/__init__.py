@@ -1,4 +1,5 @@
 from importlib.metadata import PackageNotFoundError, version
+from typing import TYPE_CHECKING, Any
 
 from .client import BilkaToGoClient
 from .const import REQUEST_TIMEOUT_SECONDS
@@ -51,10 +52,24 @@ from .models import (
 )
 from .token_storage import FileTokenStorage, TokenStorage
 
+if TYPE_CHECKING:
+    from .recipes import RecipeReader
+
 try:
     __version__ = version("bilkatogo")
 except PackageNotFoundError:
     __version__ = "0.0.0"
+
+
+def __getattr__(name: str) -> Any:
+    # The recipes module stays apart (ADR 0007): it is loaded when it is asked for, not
+    # with the package.
+    if name == "RecipeReader":
+        from .recipes import RecipeReader
+
+        return RecipeReader
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "AvailablePickupSlot",
@@ -91,6 +106,7 @@ __all__ = [
     "Product",
     "Recipe",
     "RecipeDetails",
+    "RecipeReader",
     "RecipeSection",
     "REQUEST_TIMEOUT_SECONDS",
     "SearchSort",

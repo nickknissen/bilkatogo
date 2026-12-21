@@ -187,7 +187,7 @@ def test_orders_json_output(invoke) -> None:
         },
         "home_delivery": False,
         "delivered": False,
-        "ordered_total": "456.00",
+        "ordered_price": "456.00",
         "order_total": "449.00",
         "content": "Æbler, Havregryn, Letmælk",
     }
@@ -203,7 +203,7 @@ def test_orders_json_shows_bilkas_estimate_before_packing(invoke, bilka: FakeBil
     assert result.exit_code == 0, result.output
     [received] = json.loads(result.output)
     assert received["status"] == "received"
-    assert received["ordered_total"] == "876.53"
+    assert received["ordered_price"] == "876.53"
     assert received["order_total"] == "859.98"
 
 
