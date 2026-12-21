@@ -19,20 +19,6 @@ from .unconfirmed import (
     unconfirmed_status,
 )
 
-
-@dataclass
-class PickupCode(BilkaDataClass):
-    code: str
-    _raw: dict[str, Any] | None = field(default=None, repr=False)
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> PickupCode | None:
-        code = data.get("order_pickup_code")
-        if not code:
-            return None
-        return cls(_raw={"order_pickup_code": code}, code=str(code))
-
-
 _LOGGER = logging.getLogger(__name__)
 
 SUBSTITUTED_TAGLINE = "erstattet"
@@ -120,11 +106,13 @@ class MissingItem(BilkaDataClass):
 class OrderLine(BilkaDataClass):
     category: str
     article_number: str
-    name: str
+    product: str
     quantity: int
-    amount: Decimal
+    line_total: Decimal
     substituted: bool
-    unavailable_reason: str
+    unavailable_reason: str | None
+    """Bilka's reason on a line it could not supply as ordered, e.g. "Udsolgt"; None on
+    every other line, and on a line it packed none of (see `MissingItem`)."""
     _raw: dict[str, Any] | None = field(default=None, repr=False)
 
     @classmethod
@@ -135,11 +123,11 @@ class OrderLine(BilkaDataClass):
             _raw=data,
             category=category,
             article_number=_article_number(data),
-            name=_product_name(data),
+            product=_product_name(data),
             quantity=int(data.get("quantity") or 0),
-            amount=kroner(data.get("amount")),
+            line_total=kroner(data.get("amount")),
             substituted=substituted,
-            unavailable_reason=data.get("unavailable_reason") or "",
+            unavailable_reason=data.get("unavailable_reason") or None,
         )
 
 
@@ -151,7 +139,7 @@ class OrderDetails(BilkaDataClass):
     pickup_slot: PickupSlot | None
     pickup_point: PickupPoint | None
     home_delivery: bool
-    pickup_code: PickupCode | None
+    pickup_code: str | None
     order_total: Decimal
     ordered_total: Decimal
     packing_change: Decimal
@@ -223,7 +211,7 @@ class OrderDetails(BilkaDataClass):
             pickup_slot=PickupSlot.from_dict(data),
             pickup_point=PickupPoint.from_order(address) if address else None,
             home_delivery=bool((address or {}).get("home_delivery", False)),
-            pickup_code=PickupCode.from_dict(address or {}),
+            pickup_code=str(code) if (code := (address or {}).get("order_pickup_code")) else None,
             order_total=order_total,
             ordered_total=order_total - packing_change,
             packing_change=packing_change,

@@ -43,8 +43,7 @@ async def test_get_order_fetches_one_order_with_pickup_code(bilka: FakeBilka) ->
     assert details.pickup_point is not None
     assert details.pickup_point.name == "Bilka Eksempelby"
     assert details.home_delivery is False
-    assert details.pickup_code is not None
-    assert details.pickup_code.code == "12345678"
+    assert details.pickup_code == "12345678"
     assert str(details.order_total) == "509.00"
 
 
@@ -52,7 +51,9 @@ async def test_get_order_fetches_one_order_with_pickup_code(bilka: FakeBilka) ->
 async def test_order_lines_are_flattened_across_categories(bilka: FakeBilka) -> None:
     details = await fetch(bilka, "900000000001")
 
-    assert [(line.category, line.name, line.quantity, line.amount) for line in details.lines] == [
+    assert [
+        (line.category, line.product, line.quantity, line.line_total) for line in details.lines
+    ] == [
         ("Frugt & grønt", "Æbler", 4, Decimal("12.00")),
         ("Frugt & grønt", "Rugbrød", 1, Decimal("25.00")),
         ("Mejeri", "Letmælk", 2, Decimal("11.00")),
@@ -149,8 +150,12 @@ async def test_captured_order_with_substitutions_and_a_sold_out_line(
         (Decimal("50.00"), Decimal("100.00")),
         (Decimal("50.00"), Decimal("50.00")),
     ]
-    [sold_out] = [line for line in details.lines if line.name == "Æbleskiver"]
-    assert (sold_out.quantity, sold_out.substituted, sold_out.unavailable_reason) == (3, False, "")
+    [sold_out] = [line for line in details.lines if line.product == "Æbleskiver"]
+    assert (sold_out.quantity, sold_out.substituted, sold_out.unavailable_reason) == (
+        3,
+        False,
+        None,
+    )
     assert details.missing_items[0]._raw == sold_out._raw
     # The shape is confirmed, so the line is not logged for #27.
     assert caplog.records == []
@@ -174,7 +179,7 @@ async def test_order_without_substitutions_has_none(bilka: FakeBilka) -> None:
     details = await fetch(bilka, "900000000002")
 
     assert details.substitutions == []
-    assert [line.name for line in details.lines] == ["Æbler", "Havregryn"]
+    assert [line.product for line in details.lines] == ["Æbler", "Havregryn"]
     assert not any(line.substituted for line in details.lines)
 
 

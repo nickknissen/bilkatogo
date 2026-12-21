@@ -320,7 +320,7 @@ async def order(
         ("Status", format_status(details.status)),
         ("Pickup Slot", format_slot(details.pickup_slot)),
         ("Pickup Point", format_point(details.pickup_point, details.home_delivery)),
-        ("Pickup Code", details.pickup_code.code if details.pickup_code else ""),
+        ("Pickup Code", details.pickup_code or ""),
         ("Ordered Total", format_amount(details.ordered_total)),
         ("Order Total", format_amount(details.order_total)),
         ("Deposit", format_amount(details.deposit)),

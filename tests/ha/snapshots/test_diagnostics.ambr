@@ -189,16 +189,16 @@
               'tagline': 'erstattet',
               'unavailable_reason': '',
             }),
-            'amount': dict({
+            'article_number': '1001',
+            'category': 'Frugt & grønt',
+            'line_total': dict({
               '__type': "<class 'decimal.Decimal'>",
               'repr': "Decimal('12.00')",
             }),
-            'article_number': '1001',
-            'category': 'Frugt & grønt',
-            'name': 'Æbler',
+            'product': 'Æbler',
             'quantity': 4,
             'substituted': True,
-            'unavailable_reason': '',
+            'unavailable_reason': None,
           }),
           dict({
             '_raw': dict({
@@ -215,16 +215,16 @@
               'tagline': None,
               'unavailable_reason': '',
             }),
-            'amount': dict({
+            'article_number': '1003',
+            'category': 'Frugt & grønt',
+            'line_total': dict({
               '__type': "<class 'decimal.Decimal'>",
               'repr': "Decimal('25.00')",
             }),
-            'article_number': '1003',
-            'category': 'Frugt & grønt',
-            'name': 'Rugbrød',
+            'product': 'Rugbrød',
             'quantity': 1,
             'substituted': False,
-            'unavailable_reason': '',
+            'unavailable_reason': None,
           }),
           dict({
             '_raw': dict({
@@ -255,16 +255,16 @@
               'tagline': 'erstattet',
               'unavailable_reason': '',
             }),
-            'amount': dict({
+            'article_number': '1004',
+            'category': 'Mejeri',
+            'line_total': dict({
               '__type': "<class 'decimal.Decimal'>",
               'repr': "Decimal('11.00')",
             }),
-            'article_number': '1004',
-            'category': 'Mejeri',
-            'name': 'Letmælk',
+            'product': 'Letmælk',
             'quantity': 2,
             'substituted': True,
-            'unavailable_reason': '',
+            'unavailable_reason': None,
           }),
         ]),
         'missing_items': list([

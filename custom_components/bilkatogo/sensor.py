@@ -144,11 +144,7 @@ SENSORS: tuple[BilkaToGoSensorDescription, ...] = (
     BilkaToGoSensorDescription(
         key="pickup_code",
         translation_key="pickup_code",
-        value_fn=lambda data: (
-            data.details.pickup_code.code
-            if data.details and data.details.pickup_code
-            else None
-        ),
+        value_fn=lambda data: data.details.pickup_code if data.details else None,
     ),
     BilkaToGoSensorDescription(
         key="substitutions",
