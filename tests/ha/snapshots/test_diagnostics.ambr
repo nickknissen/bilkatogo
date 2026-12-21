@@ -477,10 +477,6 @@
           'repr': "Decimal('509.00')",
         }),
         'ordered_at': '2026-10-26T18:30:00+01:00',
-        'ordered_price': dict({
-          '__type': "<class 'decimal.Decimal'>",
-          'repr': "Decimal('512.00')",
-        }),
         'pickup_point': dict({
           '_raw': dict({
             'address': '**REDACTED**',
@@ -557,10 +553,6 @@
             'repr': "Decimal('509.00')",
           }),
           'ordered_at': '2026-10-26T18:30:00+01:00',
-          'ordered_price': dict({
-            '__type': "<class 'decimal.Decimal'>",
-            'repr': "Decimal('512.00')",
-          }),
           'pickup_point': dict({
             '_raw': dict({
               'address': '**REDACTED**',

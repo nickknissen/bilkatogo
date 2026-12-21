@@ -63,7 +63,7 @@ What the customer pays for the Order as it stands now, products after Discount p
 _Avoid_: Price, amount, invoice, packed price
 
 **Ordered Total**:
-What the Order cost when the customer placed it: the Order Total without the Packing Change. Bilka's `orderedPrice` in the order history is not it: that is an estimate that runs above what the Order Lines add up to on an Order with Offers, and the library carries it under its own name, `Order.ordered_price`.
+What the Order cost when the customer placed it: the Order Total without the Packing Change. Bilka's `orderedPrice` in the order history is not it: that figure differs from what the Order Lines add up to, mostly upwards on an Order with Offers, and the library leaves it out until it is known what it is (#118).
 _Avoid_: Checkout price, original price
 
 **Packing Change**:

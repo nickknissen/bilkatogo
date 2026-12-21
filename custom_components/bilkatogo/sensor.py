@@ -69,7 +69,7 @@ def _order_total_attributes(data: BilkaToGoData) -> dict[str, Any] | None:
         return None
     # Once the Order's details are read, its Ordered Total is added up from its lines.
     # Until then Bilka has packed nothing, so the Order is as ordered. Bilka's
-    # `ordered_price` is not used: it runs above the Order Total on an Order with Offers,
+    # `orderedPrice` is not used: it runs above the Order Total on an Order with Offers,
     # which showed as a difference before anything had changed.
     ordered_total = details.ordered_total if details else total
     attributes = {
