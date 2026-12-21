@@ -152,8 +152,15 @@ class FakeBilka:
         self.pages_in_flight = 0
         self.most_pages_in_flight = 0
         self._scripts: dict[str, deque[Scripted]] = defaultdict(deque)
+        # Set to make every answer yield to the event loop first, so that calls running at the
+        # same time interleave like they do against the real backend. `most_in_flight` is then
+        # the most requests that were waiting for an answer at once.
+        self.yields = False
+        self.in_flight = 0
+        self.most_in_flight = 0
         # The website's handler is a coroutine, which MockTransport awaits when used by an
-        # AsyncClient; every other route answers at once, also for sync callers (tests/ha).
+        # AsyncClient; every other route answers at once, also for sync callers (tests/ha),
+        # unless `yields` is set.
         self.transport = httpx2.MockTransport(cast("Handler", self._handle))
 
     def client(self) -> httpx2.AsyncClient:
@@ -175,6 +182,22 @@ class FakeBilka:
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response | Awaitable[httpx2.Response]:
         self.requests.append(request)
+        if self.yields:
+            return self._answer_after_yielding(request)
+        return self._answer(request)
+
+    async def _answer_after_yielding(self, request: httpx2.Request) -> httpx2.Response:
+        self.in_flight += 1
+        self.most_in_flight = max(self.most_in_flight, self.in_flight)
+        try:
+            for _ in range(3):  # not a timed sleep, which would hang under a frozen clock
+                await asyncio.sleep(0)
+            answer = self._answer(request)
+            return answer if isinstance(answer, httpx2.Response) else await answer
+        finally:
+            self.in_flight -= 1
+
+    def _answer(self, request: httpx2.Request) -> httpx2.Response | Awaitable[httpx2.Response]:
         route = self._route_of(request)
         if route is None:
             return httpx2.Response(404, json={"error": f"fake: no route for {request.url}"})

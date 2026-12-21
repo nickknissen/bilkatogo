@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
@@ -520,3 +521,142 @@ async def test_passing_outages_raise_bilka_busy(
     ):
         with pytest.raises(BilkaBusyError, match="try again later"):
             await client.get_orders()
+
+
+# Calls running at the same time on one client. The fake yields before each answer, or the
+# calls would run one after the other and pass without the lock.
+
+
+@pytest.mark.asyncio
+async def test_concurrent_calls_renew_an_expired_jwt_once(
+    bilka: FakeBilka, storage: MemoryTokenStorage, freezer: FrozenDateTimeFactory
+) -> None:
+    await expired_session(bilka, storage, freezer)
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        first, second = await asyncio.gather(client.get_orders(), client.get_orders())
+
+    assert (len(first), len(second)) == (2, 2)
+    assert len(bilka.calls("gigya_jwt")) == 2  # the first login, and one renewal
+    assert len(bilka.calls("gigya_login")) == 1
+
+
+@pytest.mark.asyncio
+async def test_concurrent_calls_with_a_refused_login_token_log_in_once(
+    bilka: FakeBilka, storage: MemoryTokenStorage, freezer: FrozenDateTimeFactory
+) -> None:
+    await expired_session(bilka, storage, freezer)
+    assert storage.data is not None
+    storage.data["login_token"] = "a-token-gigya-refuses"
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        first, second = await asyncio.gather(client.get_orders(), client.get_orders())
+
+    assert (len(first), len(second)) == (2, 2)
+    assert len(bilka.calls("gigya_login")) == 2  # the first login, and one more
+
+
+@pytest.mark.asyncio
+async def test_concurrent_calls_answered_as_logged_out_log_in_once(
+    bilka: FakeBilka, storage: MemoryTokenStorage
+) -> None:
+    await log_in(bilka, storage)
+    bilka.script("order_history", LOGGED_OUT, LOGGED_OUT)
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        first, second = await asyncio.gather(client.get_orders(), client.get_orders())
+
+    assert (len(first), len(second)) == (2, 2)
+    assert len(bilka.calls("order_history")) == 4
+    assert len(bilka.calls("gigya_login")) == 2  # the first login, and one more
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_after_another_calls_login_still_raises_instead_of_looping(
+    bilka: FakeBilka, storage: MemoryTokenStorage
+) -> None:
+    await log_in(bilka, storage)
+    bilka.script("order_history", LOGGED_OUT, LOGGED_OUT, LOGGED_OUT)
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        results = await asyncio.gather(
+            client.get_orders(), client.get_orders(), return_exceptions=True
+        )
+
+    [refused] = [result for result in results if isinstance(result, UnexpectedResponseError)]
+    assert "rejected a fresh session" in str(refused)
+    assert len(bilka.calls("order_history")) == 4
+    assert len(bilka.calls("gigya_login")) == 2
+
+
+@pytest.mark.asyncio
+async def test_concurrent_calls_with_a_valid_jwt_run_at_the_same_time(
+    bilka: FakeBilka, storage: MemoryTokenStorage
+) -> None:
+    await log_in(bilka, storage)
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        await client.get_orders()  # restores the session
+        await asyncio.gather(client.get_orders(), client.get_orders())
+
+    assert bilka.most_in_flight == 2
+    assert len(bilka.calls("gigya_login")) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_call_during_login_waits_for_it_instead_of_logging_in_too(
+    bilka: FakeBilka,
+) -> None:
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
+    ):
+        _, orders = await asyncio.gather(client.login(), client.get_orders())
+
+    assert len(orders) == 2
+    assert len(bilka.calls("gigya_login")) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_failed_renewal_fails_its_own_call_and_the_next_one_tries_again(
+    bilka: FakeBilka, storage: MemoryTokenStorage, freezer: FrozenDateTimeFactory
+) -> None:
+    await expired_session(bilka, storage, freezer)
+    bilka.script("gigya_jwt", httpx2.ConnectError("fake: connection reset"))
+    bilka.yields = True
+
+    async with (
+        bilka.client() as http,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
+    ):
+        failed, orders = await asyncio.gather(
+            client.get_orders(), client.get_orders(), return_exceptions=True
+        )
+
+    assert isinstance(failed, BilkaUnreachableError)
+    assert isinstance(orders, list)
+    assert len(orders) == 2
+    assert len(bilka.calls("gigya_jwt")) == 3  # the first login, the failure, one renewal
+    assert len(bilka.calls("gigya_login")) == 1
