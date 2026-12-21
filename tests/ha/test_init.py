@@ -2,7 +2,7 @@
 
 from typing import Any
 
-import httpx
+import httpx2
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
@@ -60,7 +60,7 @@ async def test_setup_retries_when_bilka_is_unreachable(
     hass: HomeAssistant, setup_integration: SetupIntegration, bilka: FakeBilka
 ) -> None:
     """Test setup is retried later when Bilka cannot be reached."""
-    bilka.script("gigya_login", httpx.ConnectError("down"))
+    bilka.script("gigya_login", httpx2.ConnectError("down"))
 
     entry = await setup_integration()
 

@@ -5,7 +5,7 @@ import sys
 from importlib.metadata import entry_points
 from pathlib import Path
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from typer.testing import CliRunner
@@ -276,12 +276,16 @@ def test_orders_when_there_are_none(invoke, bilka: FakeBilka) -> None:
 @pytest.mark.parametrize(
     ("route", "failure", "message"),
     [
-        ("gigya_login", httpx.ConnectError("fake: refused"), "Could not reach Bilka"),
-        ("gigya_jwt", httpx.ReadTimeout("fake: timed out"), "Could not reach Bilka"),
-        ("gigya_jwt", httpx.Response(503, text="<html>Down</html>"), "Bilka answered unexpectedly"),
+        ("gigya_login", httpx2.ConnectError("fake: refused"), "Could not reach Bilka"),
+        ("gigya_jwt", httpx2.ReadTimeout("fake: timed out"), "Could not reach Bilka"),
+        (
+            "gigya_jwt",
+            httpx2.Response(503, text="<html>Down</html>"),
+            "Bilka answered unexpectedly",
+        ),
         (
             "gigya_login",
-            httpx.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
+            httpx2.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
             "temporarily unavailable",
         ),
     ],
@@ -301,8 +305,8 @@ def test_failures_print_a_clear_message_and_exit_non_zero(
 @pytest.mark.parametrize(
     ("failure", "message"),
     [
-        (httpx.ConnectError("fake: refused"), "Could not reach Bilka"),
-        (httpx.Response(200, text="<html>Vedligehold</html>"), "Bilka answered unexpectedly"),
+        (httpx2.ConnectError("fake: refused"), "Could not reach Bilka"),
+        (httpx2.Response(200, text="<html>Vedligehold</html>"), "Bilka answered unexpectedly"),
     ],
 )
 def test_orders_failures_on_the_order_history_call(
@@ -1248,9 +1252,9 @@ def test_entry_point_without_the_cli_extra_explains_how_to_install_it(
 
 @pytest.fixture
 def run_piped(bilka: FakeBilka, config_dir: Path, monkeypatch: pytest.MonkeyPatch):
-    async_client = httpx.AsyncClient
+    async_client = httpx2.AsyncClient
     monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kwargs: async_client(transport=bilka.transport, **kwargs)
+        httpx2, "AsyncClient", lambda **kwargs: async_client(transport=bilka.transport, **kwargs)
     )
     monkeypatch.setenv("BILKATOGO_CONFIG_DIR", str(config_dir))
     monkeypatch.delenv("BILKATOGO_EMAIL", raising=False)

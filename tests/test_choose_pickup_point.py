@@ -1,7 +1,7 @@
 from datetime import date, time
 from decimal import Decimal
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 
@@ -23,7 +23,7 @@ async def choose_point(bilka: FakeBilka, name: str, *then: str) -> DeliveryChang
     """Move the Cart to `name`, then to each of `then`; the last move's change."""
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         change = await client.choose_pickup_point(name)
         for later in then:
@@ -154,7 +154,7 @@ async def test_another_refusal_is_not_taken_for_an_unknown_place(
     blocked = {"msg": "Varerne kan ikke leveres", "code": "BLOCKED_PRODUCTS", "eid": 428}
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         home_delivery_cart.script("set_delivery_address", blocked)
         with pytest.raises(UnexpectedResponseError, match="Varerne kan ikke leveres") as caught:
@@ -203,7 +203,7 @@ async def test_an_answer_without_eid_minus_one_raises_with_bilkas_message(
 
 @pytest.mark.asyncio
 async def test_a_line_gone_after_the_move_is_reported(logged_in_cart: FakeBilka) -> None:
-    def drop_mini_mix(request: httpx.Request) -> httpx.Response:
+    def drop_mini_mix(request: httpx2.Request) -> httpx2.Response:
         # Never captured: Bilka keeps the lines it can't supply.
         response = logged_in_cart.set_delivery_address(request)
         logged_in_cart._set_line("75191", 0)
@@ -222,7 +222,7 @@ async def test_home_delivery_without_a_known_home_address_raises_without_sending
 ) -> None:
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         with pytest.raises(NoHomeAddressError, match="once on bilkatogo.dk"):
             await client.choose_home_delivery()
@@ -236,12 +236,12 @@ async def test_home_delivery_goes_to_the_remembered_home_address(
 ) -> None:
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.choose_pickup_point("Bilka Vejle")
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as client,
     ):
         change = await client.choose_home_delivery()
 
@@ -261,7 +261,7 @@ async def test_home_delivery_when_the_cart_is_on_it_sends_nothing(
 ) -> None:
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         change = await client.choose_home_delivery()
 
@@ -276,7 +276,7 @@ async def test_a_home_address_bilka_no_longer_knows_raises_with_bilkas_message(
 ) -> None:
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         await client.choose_pickup_point("Bilka Vejle")
         home_delivery_cart.script(

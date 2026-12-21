@@ -8,7 +8,7 @@ Assistant integration.
 pip install bilkatogo
 ```
 
-It depends on httpx, plus tzdata on Windows.
+It depends on [httpx2](https://github.com/pydantic/httpx2), plus tzdata on Windows.
 
 ```python
 import asyncio
@@ -36,8 +36,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-- `BilkaToGoClient(email, password, *, token_storage=None, httpx_client=None)` is an async
-  context manager. Pass your own `httpx.AsyncClient` to control timeouts or proxies; the
+- `BilkaToGoClient(email, password, *, token_storage=None, http_client=None)` is an async
+  context manager. Pass your own `httpx2.AsyncClient` to control timeouts or proxies; the
   client only closes clients it created itself.
 - `login()`, `get_orders(limit=5)`, `get_order(order_number)` and `get_current_order()` are the
   public operations. The client logs in on demand, refreshes the session before it expires and
@@ -184,7 +184,7 @@ asyncio.run(main())
 
 ## Recipes
 
-`bilkatogo.recipes.RecipeReader(httpx_client=None)` reads Bilka's Recipes from bilkatogo.dk's
+`bilkatogo.recipes.RecipeReader(http_client=None)` reads Bilka's Recipes from bilkatogo.dk's
 public pages, without logging in. It is an async context manager, like the client.
 
 - `madplan()` returns this week's Madplan, seven `Recipe`s from Monday to Sunday, each with its

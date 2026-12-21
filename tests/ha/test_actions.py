@@ -2,7 +2,7 @@
 
 from typing import Any
 
-import httpx
+import httpx2
 import probatio
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -546,7 +546,7 @@ async def test_a_changed_password_starts_reauth(
     """Test an action that Bilka refuses to authenticate fails and starts reauthentication."""
     entry = await setup_integration()
     bilka.password = "nyt-kodeord"
-    bilka.script("cart", httpx.Response(401, json={"code": 401, "msg": "Unauthorized"}))
+    bilka.script("cart", httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"}))
 
     with pytest.raises(HomeAssistantError) as failed:
         await call(hass, "search", {"query": "skyr"})
@@ -566,7 +566,7 @@ async def test_bilka_failures_become_a_translated_error(
 ) -> None:
     """Test a connection failure to Bilka is raised as a translated error."""
     await setup_integration()
-    bilka.script("algolia", httpx.ConnectError("no route to host"))
+    bilka.script("algolia", httpx2.ConnectError("no route to host"))
 
     with pytest.raises(HomeAssistantError) as failed:
         await call(hass, "search", {"query": "skyr"})
@@ -719,7 +719,7 @@ async def test_choose_pickup_slot_when_bilka_fails(
     """Test a connection failure while choosing a Pickup Slot is not a validation error."""
     freezer.move_to(PICKUP_CAPTURED)
     await setup_integration()
-    cart.script("set_delivery_date", httpx.ConnectError("no route to host"))
+    cart.script("set_delivery_date", httpx2.ConnectError("no route to host"))
 
     with pytest.raises(HomeAssistantError) as failed:
         await call(hass, "choose_pickup_slot", {"date": "2026-11-09", "start": "16:00"})

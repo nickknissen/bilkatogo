@@ -11,7 +11,7 @@ CAPTURED = "900000000004"
 async def fetch(bilka: FakeBilka, order_number: str) -> OrderDetails:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_order(order_number)
 
@@ -116,7 +116,7 @@ async def test_get_order_by_number_does_not_read_the_history(bilka: FakeBilka) -
 async def test_current_order_reads_the_history_once(bilka: FakeBilka) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         details = await client.get_current_order()
 

@@ -12,7 +12,7 @@ from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka, load_fixture
 async def fetch(bilka: FakeBilka) -> Cart:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_cart()
 

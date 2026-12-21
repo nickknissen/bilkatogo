@@ -24,7 +24,7 @@ def history(bilka: FakeBilka, *orders: tuple[str, str, str | None, str | None]) 
 async def current(bilka: FakeBilka) -> OrderDetails | None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_current_order()
 
@@ -32,7 +32,7 @@ async def current(bilka: FakeBilka) -> OrderDetails | None:
 async def order_history(bilka: FakeBilka) -> OrderHistory:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_order_history()
 

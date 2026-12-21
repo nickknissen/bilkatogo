@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock
 
-import httpx
+import httpx2
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
@@ -53,20 +53,22 @@ async def test_the_login_waits_for_a_slow_bilka(
     ("password", "route", "answer", "error"),
     [
         ("forkert", None, None, "invalid_auth"),
-        (PASSWORD, "gigya_login", httpx.ConnectError("down"), "cannot_connect"),
+        (PASSWORD, "gigya_login", httpx2.ConnectError("down"), "cannot_connect"),
         (
             PASSWORD,
             "gigya_login",
-            httpx.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
+            httpx2.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
             "cannot_connect",
         ),
         (
             PASSWORD,
             "gigya_login",
-            httpx.Response(500, json={"errorCode": 500001, "errorMessage": "General Server Error"}),
+            httpx2.Response(
+                500, json={"errorCode": 500001, "errorMessage": "General Server Error"}
+            ),
             "cannot_connect",
         ),
-        (PASSWORD, "gigya_jwt", httpx.Response(500, text="oops"), "unknown"),
+        (PASSWORD, "gigya_jwt", httpx2.Response(500, text="oops"), "unknown"),
     ],
     ids=["wrong_password", "unreachable", "rate_limit", "server_error", "unexpected_answer"],
 )
@@ -76,7 +78,7 @@ async def test_user_recovers_from_a_failed_login(
     mock_setup_entry: AsyncMock,
     password: str,
     route: str | None,
-    answer: httpx.Response | Exception | None,
+    answer: httpx2.Response | Exception | None,
     error: str,
 ) -> None:
     """Test a failed login shows its error, and the account is added on the next try."""

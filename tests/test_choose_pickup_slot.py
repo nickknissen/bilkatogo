@@ -24,7 +24,7 @@ HOME_CAPTURED = "2026-11-02T08:00:00+01:00"
 async def choose(bilka: FakeBilka, slot: PickupSlot) -> ChosenPickupSlot:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.choose_pickup_slot(slot)
 

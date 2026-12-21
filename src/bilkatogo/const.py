@@ -28,7 +28,7 @@ UNKNOWN_PLACE_EID = 406
 # the quantity is absolute, so repeating it is safe.
 CART_CHANGE_PAUSE_SECONDS = 0.25
 CART_CHANGE_RETRY_DELAYS = (0.5, 1.0, 2.0)
-# Order History can take well over httpx's default of 5 seconds to answer.
+# Order History can take well over httpx2's default of 5 seconds to answer.
 REQUEST_TIMEOUT_SECONDS = 30.0
 BILKA_TIME_ZONE = ZoneInfo("Europe/Copenhagen")
 

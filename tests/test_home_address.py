@@ -8,7 +8,7 @@ from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka, load_fixture
 
 
 def client(bilka: FakeBilka, http, storage: MemoryTokenStorage | None = None) -> BilkaToGoClient:
-    return BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http)
+    return BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http)
 
 
 @pytest.mark.asyncio
@@ -83,7 +83,7 @@ async def test_a_new_client_on_the_same_storage_remembers_the_home_address(
 
     async with (
         home_delivery_cart.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as bilka,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as bilka,
     ):
         home = await bilka.get_home_address()
 
@@ -150,7 +150,7 @@ async def test_a_saved_session_without_a_usable_home_address_loads_as_before(
 
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as bilka,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as bilka,
     ):
         assert await bilka.get_home_address() is None
 

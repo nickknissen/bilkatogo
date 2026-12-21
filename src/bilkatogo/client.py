@@ -6,7 +6,7 @@ from types import TracebackType
 from typing import Any, NamedTuple, Self
 from urllib.parse import urlencode
 
-import httpx
+import httpx2
 
 from .const import (
     ALGOLIA_APP_ID,
@@ -168,13 +168,13 @@ class BilkaToGoClient:
         password: str | None = None,
         *,
         token_storage: TokenStorage | None = None,
-        httpx_client: httpx.AsyncClient | None = None,
+        http_client: httpx2.AsyncClient | None = None,
     ) -> None:
         self._email = email
         self._password = password
         self._token_storage = token_storage
-        self._owns_http = httpx_client is None
-        self._http = httpx_client or httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS)
+        self._owns_http = http_client is None
+        self._http = http_client or httpx2.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS)
         self._jwt: str | None = None
         self._jwt_expires_at: datetime | None = None
         self._login_token: str | None = None
@@ -684,7 +684,7 @@ class BilkaToGoClient:
         # The recipes module stays apart: a change to the website breaks only recipes (ADR 0007).
         from .recipes import RecipeReader
 
-        async with RecipeReader(httpx_client=self._http) as reader:
+        async with RecipeReader(http_client=self._http) as reader:
             details = await reader.recipe(recipe)
         details.products = await self.get_products(details.article_numbers)
         return details
@@ -837,15 +837,15 @@ class BilkaToGoClient:
             raise UnexpectedResponseError(f"Gigya {method} failed with HTTP {response.status_code}")
         return data
 
-    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx2.Response:
         try:
             return await self._http.request(method, url, **kwargs)
-        except httpx.TransportError as err:
+        except httpx2.TransportError as err:
             cause = f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
-            raise BilkaUnreachableError(f"Could not reach {httpx.URL(url).host}: {cause}") from err
+            raise BilkaUnreachableError(f"Could not reach {httpx2.URL(url).host}: {cause}") from err
 
     @staticmethod
-    def _json(response: httpx.Response, what: str) -> dict[str, Any]:
+    def _json(response: httpx2.Response, what: str) -> dict[str, Any]:
         try:
             data = response.json()
         except ValueError:

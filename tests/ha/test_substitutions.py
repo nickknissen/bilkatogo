@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNKNOWN
@@ -229,7 +229,7 @@ async def test_the_substitution_entity_does_not_fire_again_after_a_failed_update
     before = hass.states.get(entity_id)
     assert before is not None
 
-    bilka.script("order_history", httpx.ConnectError("down"))
+    bilka.script("order_history", httpx2.ConnectError("down"))
     await next_update(hass, freezer)
     await next_update(hass, freezer)
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import parse_qs, parse_qsl
 
-import httpx
+import httpx2
 
 from bilkatogo.models.cart import FEE_GROUPS, is_home_delivery
 
@@ -79,31 +79,31 @@ RECIPE_PAGES = {
     "aftensmad/sandwiches-pita-og-wraps": "sandwiches-pita-og-wraps",
 }
 
-type Handler = Callable[[httpx.Request], httpx.Response]
-type Scripted = httpx.Response | dict[str, Any] | Exception | Handler
+type Handler = Callable[[httpx2.Request], httpx2.Response]
+type Scripted = httpx2.Response | dict[str, Any] | Exception | Handler
 
 
 def load_fixture(name: str) -> dict[str, Any]:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def form(request: httpx.Request) -> dict[str, str]:
+def form(request: httpx2.Request) -> dict[str, str]:
     return {key: values[0] for key, values in parse_qs(request.content.decode()).items()}
 
 
-def sent_cookies(request: httpx.Request) -> dict[str, str]:
+def sent_cookies(request: httpx2.Request) -> dict[str, str]:
     pairs = (part.split("=", 1) for part in request.headers.get("cookie", "").split("; "))
     return {pair[0]: pair[1] for pair in pairs if len(pair) == 2}
 
 
-def algolia_query(request: httpx.Request) -> dict[str, str]:
+def algolia_query(request: httpx2.Request) -> dict[str, str]:
     [query] = json.loads(request.content)["requests"]
     return {"indexName": query["indexName"], **dict(parse_qsl(query["params"]))}
 
 
 class FakeBilka:
     """Fake Bilka backend: Gigya login, the shop API and the Algolia product index, served
-    through httpx.MockTransport.
+    through httpx2.MockTransport.
 
     Each request is matched against ROUTES to a route name. If a script was queued for that
     route with `script()`, the next scripted response is used; otherwise the default handler
@@ -117,7 +117,7 @@ class FakeBilka:
     def __init__(self, email: str = EMAIL, password: str = PASSWORD) -> None:
         self.email = email
         self.password = password
-        self.requests: list[httpx.Request] = []
+        self.requests: list[httpx2.Request] = []
         self.orders: list[dict[str, Any]] = load_fixture("order_history.json")["orders"]
         self.details: dict[str, dict[str, Any]] = {
             details["order"]["orderId"]: details
@@ -154,131 +154,131 @@ class FakeBilka:
         self._scripts: dict[str, deque[Scripted]] = defaultdict(deque)
         # The website's handler is a coroutine, which MockTransport awaits when used by an
         # AsyncClient; every other route answers at once, also for sync callers (tests/ha).
-        self.transport = httpx.MockTransport(cast("Handler", self._handle))
+        self.transport = httpx2.MockTransport(cast("Handler", self._handle))
 
-    def client(self) -> httpx.AsyncClient:
-        return httpx.AsyncClient(transport=self.transport)
+    def client(self) -> httpx2.AsyncClient:
+        return httpx2.AsyncClient(transport=self.transport)
 
     def script(self, route: str, *responses: Scripted) -> None:
         if route not in {*ROUTES.values(), "website"}:
             raise ValueError(f"Unknown route {route!r}")
         self._scripts[route].extend(responses)
 
-    def calls(self, route: str) -> list[httpx.Request]:
+    def calls(self, route: str) -> list[httpx2.Request]:
         return [r for r in self.requests if self._route_of(r) == route]
 
-    def _route_of(self, request: httpx.Request) -> str | None:
+    def _route_of(self, request: httpx2.Request) -> str | None:
         if request.method == "GET" and request.url.host == WEBSITE_HOST:
             return "website"
         url = request.url.copy_with(query=None)
         return ROUTES.get((request.method, str(url)))
 
-    def _handle(self, request: httpx.Request) -> httpx.Response | Awaitable[httpx.Response]:
+    def _handle(self, request: httpx2.Request) -> httpx2.Response | Awaitable[httpx2.Response]:
         self.requests.append(request)
         route = self._route_of(request)
         if route is None:
-            return httpx.Response(404, json={"error": f"fake: no route for {request.url}"})
+            return httpx2.Response(404, json={"error": f"fake: no route for {request.url}"})
         if self._scripts[route]:
             return self._play(self._scripts[route].popleft(), request)
         return getattr(self, route)(request)
 
     @staticmethod
-    def _play(scripted: Scripted, request: httpx.Request) -> httpx.Response:
+    def _play(scripted: Scripted, request: httpx2.Request) -> httpx2.Response:
         if isinstance(scripted, Exception):
             raise scripted
-        if isinstance(scripted, httpx.Response):
+        if isinstance(scripted, httpx2.Response):
             return scripted
         if isinstance(scripted, dict):
-            return httpx.Response(200, json=scripted)
+            return httpx2.Response(200, json=scripted)
         return scripted(request)
 
-    def has_shop_session(self, request: httpx.Request) -> bool:
+    def has_shop_session(self, request: httpx2.Request) -> bool:
         """Like Bilka, the shop accepts Gigya's JWT on its own, without LoginJWT or cookies."""
         return (
             request.headers.get("jwt_token") == load_fixture("gigya_jwt.json")["id_token"]
             and request.url.params.get("u") == "w"
         )
 
-    def gigya_login(self, request: httpx.Request) -> httpx.Response:
+    def gigya_login(self, request: httpx2.Request) -> httpx2.Response:
         data = form(request)
         if data.get("loginID") != self.email or data.get("password") != self.password:
-            return httpx.Response(403, json=load_fixture("gigya_login_invalid.json"))
-        return httpx.Response(200, json=load_fixture("gigya_login.json"))
+            return httpx2.Response(403, json=load_fixture("gigya_login_invalid.json"))
+        return httpx2.Response(200, json=load_fixture("gigya_login.json"))
 
-    def gigya_jwt(self, request: httpx.Request) -> httpx.Response:
+    def gigya_jwt(self, request: httpx2.Request) -> httpx2.Response:
         login_token = load_fixture("gigya_login.json")["sessionInfo"]["cookieValue"]
         if form(request).get("login_token") != login_token:
-            return httpx.Response(
+            return httpx2.Response(
                 403, json={"statusCode": 403, "errorCode": 403005, "errorMessage": "Unauthorized"}
             )
-        return httpx.Response(200, json=load_fixture("gigya_jwt.json"))
+        return httpx2.Response(200, json=load_fixture("gigya_jwt.json"))
 
-    def login_jwt(self, request: httpx.Request) -> httpx.Response:
+    def login_jwt(self, request: httpx2.Request) -> httpx2.Response:
         if request.headers.get("jwt_token") != load_fixture("gigya_jwt.json")["id_token"]:
-            return httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+            return httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
         if (cart_id := sent_cookies(request).get("cart")) in self.stored_carts:
             self.cart_contents = copy.deepcopy(self.stored_carts[cart_id])
         cart_id = f"fake-cart-{len(self.stored_carts) + 1}"
         self.stored_carts[cart_id] = copy.deepcopy(self.cart_contents)
         cookies = {**SESSION_COOKIES, "cart": cart_id}
         headers = [("set-cookie", f"{k}={v}; path=/") for k, v in cookies.items()]
-        return httpx.Response(200, json=load_fixture("login_jwt.json"), headers=headers)
+        return httpx2.Response(200, json=load_fixture("login_jwt.json"), headers=headers)
 
-    def order_history(self, request: httpx.Request) -> httpx.Response:
+    def order_history(self, request: httpx2.Request) -> httpx2.Response:
         if not self.has_shop_session(request):
-            return httpx.Response(200, json=LOGGED_OUT)
+            return httpx2.Response(200, json=LOGGED_OUT)
         limit = int(request.url.params["limit"])
         offset = int(request.url.params["offset"])
         page = self.orders[offset : offset + limit]
-        return httpx.Response(200, json={"total": len(self.orders), "orders": page})
+        return httpx2.Response(200, json={"total": len(self.orders), "orders": page})
 
-    def order_details(self, request: httpx.Request) -> httpx.Response:
+    def order_details(self, request: httpx2.Request) -> httpx2.Response:
         if not self.has_shop_session(request):
-            return httpx.Response(200, json=ORDER_NOT_FOUND_LOGGED_OUT)
+            return httpx2.Response(200, json=ORDER_NOT_FOUND_LOGGED_OUT)
         details = self.details.get(request.url.params.get("orderId", ""))
         if details is None:
-            return httpx.Response(404, json={"code": 404, "msg": "Not found"})
-        return httpx.Response(200, json=details)
+            return httpx2.Response(404, json={"code": 404, "msg": "Not found"})
+        return httpx2.Response(200, json=details)
 
-    def available_delivery_addresses(self, request: httpx.Request) -> httpx.Response:
+    def available_delivery_addresses(self, request: httpx2.Request) -> httpx2.Response:
         """The places the Cart can go. Like Bilka, the account's Home Address is listed only
         while the Cart is on Home Delivery, and `activeAddress` is the Cart's place (captured
         2026-11-09)."""
         if not self.has_shop_session(request):
-            return httpx.Response(200, json={**self.delivery_addresses, "uid": -1})
+            return httpx2.Response(200, json={**self.delivery_addresses, "uid": -1})
         listing = copy.deepcopy(self.delivery_addresses)
         if active := self.cart_contents.get("deliveryAddress"):
             listing["activeAddress"] = copy.deepcopy(active)
             if is_home_delivery(active):
                 listing["addresses"].append(copy.deepcopy(active))
-        return httpx.Response(200, json={**listing, "uid": UID})
+        return httpx2.Response(200, json={**listing, "uid": UID})
 
-    def cart(self, request: httpx.Request) -> httpx.Response:
+    def cart(self, request: httpx2.Request) -> httpx2.Response:
         if not self.has_shop_session(request):
-            return httpx.Response(200, json=load_fixture("cart.json"))
-        return httpx.Response(200, json={**self.cart_contents, "uid": UID})
+            return httpx2.Response(200, json=load_fixture("cart.json"))
+        return httpx2.Response(200, json={**self.cart_contents, "uid": UID})
 
-    def available_delivery_dates(self, request: httpx.Request) -> httpx.Response:
+    def available_delivery_dates(self, request: httpx2.Request) -> httpx2.Response:
         """The Pickup Slots for whatever the Cart has: its Pickup Point or Home Delivery."""
         # Bilka's logged-out answer was not captured; a guest answer with `uid: -1` like Cart's.
         uid = UID if self.has_shop_session(request) else -1
-        return httpx.Response(200, json={**self._slot_listing(), "uid": uid})
+        return httpx2.Response(200, json={**self._slot_listing(), "uid": uid})
 
     def _slot_listing(self) -> dict[str, Any]:
         home = is_home_delivery(self.cart_contents.get("deliveryAddress"))
         return load_fixture(f"available_delivery_dates_{'home' if home else 'pickup'}.json")
 
-    def set_delivery_date(self, request: httpx.Request) -> httpx.Response:
+    def set_delivery_date(self, request: httpx2.Request) -> httpx2.Response:
         """Chooses the Cart's Pickup Slot. Like Bilka, a slot it does not list as open is
         refused with `eid` 406 and the Cart keeps its slot (captured 2026-11-09)."""
         # Bilka's answer to a logged-out SetDeliveryDate was not captured.
         if not self.has_shop_session(request):
-            return httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+            return httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
         params = request.url.params
         day, start, end = params["deliveryDate"], params["intervalStart"], params["intervalEnd"]
         if not self._is_open(day, start, end):
             refused = {**load_fixture("set_delivery_date_unavailable.json"), "deliveryDate": day}
-            return httpx.Response(200, json=refused)
+            return httpx2.Response(200, json=refused)
         weekday = DANISH_WEEKDAYS[date.fromisoformat(day).weekday()]
         shown = f"{weekday}. {day[8:10]}/{day[5:7]}."
         chosen = {
@@ -302,9 +302,9 @@ class FakeBilka:
             "stat": self.cart_contents["stat"],
             "lines": self.cart_contents["lines"],
         }
-        return httpx.Response(200, json=answer)
+        return httpx2.Response(200, json=answer)
 
-    def set_delivery_address(self, request: httpx.Request) -> httpx.Response:
+    def set_delivery_address(self, request: httpx2.Request) -> httpx2.Response:
         """Moves the Cart to a Pickup Point or the Home Address by `id`, as captured on
         2026-11-09: the Store, fees and Minimum Order follow the place, Cart Lines the Store
         does not sell are kept under "Ikke tilgængeligt", and the chosen Pickup Slot is kept,
@@ -312,17 +312,17 @@ class FakeBilka:
         and the Cart stays."""
         # Bilka's answer to a logged-out SetDeliveryAddress was not captured.
         if not self.has_shop_session(request):
-            return httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+            return httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
         params = request.url.params
         place = self._place(params["id"], params.get("zipcode", ""))
         if place is None:
-            return httpx.Response(200, json=load_fixture("set_delivery_address_unknown.json"))
+            return httpx2.Response(200, json=load_fixture("set_delivery_address_unknown.json"))
         self._move_cart(place)
         answer = {
             **load_fixture("set_delivery_address.json"),
             "activeAddress": copy.deepcopy(place),
         }
-        return httpx.Response(200, json=answer)
+        return httpx2.Response(200, json=answer)
 
     def move_cart_to(self, name: str) -> None:
         """Puts the Cart at the listed place with this name, as SetDeliveryAddress would."""
@@ -418,10 +418,10 @@ class FakeBilka:
                     return not interval.get("closed") and interval["availability_bit"] & 1
         return False
 
-    def change_line_count(self, request: httpx.Request) -> httpx.Response:
+    def change_line_count(self, request: httpx2.Request) -> httpx2.Response:
         # Bilka's answer to a logged-out change was not captured.
         if not self.has_shop_session(request):
-            return httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+            return httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
         article_number = request.url.params["productId"]
         count = int(request.url.params["count"])
         if self.max_quantity is not None:
@@ -429,7 +429,7 @@ class FakeBilka:
         self._set_line(article_number, count)
         answer = dict(self.change_answer)
         answer.update(productId=article_number, productAmount=count)
-        return httpx.Response(200, json=answer)
+        return httpx2.Response(200, json=answer)
 
     def _set_line(self, article_number: str, count: int) -> None:
         for group in self.cart_contents["lines"]:
@@ -457,16 +457,16 @@ class FakeBilka:
             {"headline": "Andet", "type": "products", "lines": [{"orderlines": [line]}]}
         )
 
-    def empty_cart(self, request: httpx.Request) -> httpx.Response:
+    def empty_cart(self, request: httpx2.Request) -> httpx2.Response:
         # Bilka's answer to a logged-out EmptyCart was not captured.
         if not self.has_shop_session(request):
-            return httpx.Response(401, json={"code": 401, "msg": "Unauthorized"})
+            return httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"})
         self.cart_contents["lines"] = [
             group for group in self.cart_contents["lines"] if group["headline"] in FEE_GROUPS
         ]
-        return httpx.Response(200, json={**self.cart_contents, "uid": UID})
+        return httpx2.Response(200, json={**self.cart_contents, "uid": UID})
 
-    async def website(self, request: httpx.Request) -> httpx.Response:
+    async def website(self, request: httpx2.Request) -> httpx2.Response:
         """bilkatogo.dk: the recipes page's HTML with the build id, and each page's
         payload.js under that build. Anything else answers like the real site, with HTTP 200
         and the website's HTML naming the current build: a page it does not know and a
@@ -478,14 +478,14 @@ class FakeBilka:
                 await asyncio.sleep(0)
             path = request.url.path
             if path == "/inspiration/opskrifter/":
-                return httpx.Response(200, text=self._website_html("opskrifter.html"))
+                return httpx2.Response(200, text=self._website_html("opskrifter.html"))
             prefix = f"/_nuxt/static/{self.build}/inspiration/opskrifter"
             if path.startswith(prefix) and path.endswith("/payload.js"):
                 page = path.removeprefix(prefix).removesuffix("/payload.js").strip("/")
                 if name := self._recipe_page(page):
                     payload = (RECIPE_FIXTURES / f"{name}.payload.js").read_text(encoding="utf-8")
-                    return httpx.Response(200, text=payload)
-            return httpx.Response(200, text=self._website_html("unknown-page.html"))
+                    return httpx2.Response(200, text=payload)
+            return httpx2.Response(200, text=self._website_html("unknown-page.html"))
         finally:
             self.pages_in_flight -= 1
 
@@ -505,33 +505,33 @@ class FakeBilka:
         html = (RECIPE_FIXTURES / name).read_text(encoding="utf-8")
         return html.replace(RECIPES_BUILD, self.build)
 
-    def algolia(self, request: httpx.Request) -> httpx.Response:
+    def algolia(self, request: httpx2.Request) -> httpx2.Response:
         if (
             request.headers.get("x-algolia-application-id") != ALGOLIA_APP_ID
             or request.headers.get("x-algolia-api-key") != ALGOLIA_SEARCH_KEY
         ):
-            return httpx.Response(403, json={"message": "Invalid Application-ID or API key"})
+            return httpx2.Response(403, json={"message": "Invalid Application-ID or API key"})
         query = algolia_query(request)
         if query["indexName"] != ALGOLIA_INDEX:
-            return httpx.Response(404, json={"message": "Index does not exist"})
+            return httpx2.Response(404, json={"message": "Index does not exist"})
         filters: dict[str, str] = {}
         object_ids: set[str] | None = None
         for term in query.get("filters", "").split(" AND "):
             if term.startswith("(") and term.endswith(")"):
                 alternatives = [part.split(":", 1) for part in term[1:-1].split(" OR ")]
                 if any(name != "objectID" for name, _ in alternatives):
-                    return httpx.Response(400, json={"message": f"fake: unexpected group {term}"})
+                    return httpx2.Response(400, json={"message": f"fake: unexpected group {term}"})
                 object_ids = {value for _, value in alternatives}
             elif term:
                 name, value = term.split(":", 1)
                 filters[name] = value
         if "isInAssortmentIn" not in filters or filters.get("nonsearchable", "false") != "false":
-            return httpx.Response(400, json={"message": "fake: unexpected filters"})
+            return httpx2.Response(400, json={"message": "fake: unexpected filters"})
         store = int(filters.pop("isInAssortmentIn"))
         searchable_only = filters.pop("nonsearchable", None) is not None
         known = {"inStockStore": str(store), "isInOffer": str(store), "isInCurrentLeaflet": "true"}
         if any(known.get(name) != value for name, value in filters.items()):
-            return httpx.Response(400, json={"message": f"fake: unexpected filters {filters}"})
+            return httpx2.Response(400, json={"message": f"fake: unexpected filters {filters}"})
         per_store = {"inStockStore", "isInOffer"}
         words = query.get("query", "").casefold().split()
         hits = [
@@ -546,7 +546,7 @@ class FakeBilka:
         ][: int(query.get("hitsPerPage", 20))]
         attributes = json.loads(query.get("attributesToRetrieve", "[]"))
         hits = [retrieve(hit, attributes) for hit in hits]
-        return httpx.Response(
+        return httpx2.Response(
             200, json={"results": [{"hits": hits, "nbHits": len(hits), "index": ALGOLIA_INDEX}]}
         )
 

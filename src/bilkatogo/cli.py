@@ -8,7 +8,7 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from typing import TYPE_CHECKING, Annotated, Any
 
-import httpx
+import httpx2
 import typer
 
 from . import config
@@ -123,7 +123,7 @@ def print_table(headers: list[str], rows: list[list[str]]) -> None:
         typer.echo("  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)))
 
 
-def http_client(ctx: typer.Context) -> httpx.AsyncClient | None:
+def http_client(ctx: typer.Context) -> httpx2.AsyncClient | None:
     factory = ctx.obj
     return factory() if callable(factory) else None
 
@@ -162,7 +162,7 @@ async def login(
     http = http_client(ctx)
     try:
         async with BilkaToGoClient(
-            email, password, token_storage=storage, httpx_client=http
+            email, password, token_storage=storage, http_client=http
         ) as client:
             await client.login()
     except BilkaToGoError as err:
@@ -195,7 +195,7 @@ async def with_session[T](
     try:
         try:
             async with BilkaToGoClient(
-                email, password, token_storage=storage, httpx_client=http
+                email, password, token_storage=storage, http_client=http
             ) as client:
                 return await fetch(client)
         except InvalidCredentialsError:
@@ -206,7 +206,7 @@ async def with_session[T](
                 # It can no longer be renewed without the password.
                 raise fail("Session expired. Run `bilkatogo login`.") from None
             async with BilkaToGoClient(
-                email, prompt_password(), token_storage=storage, httpx_client=http
+                email, prompt_password(), token_storage=storage, http_client=http
             ) as client:
                 return await fetch(client)
     except BilkaToGoError as err:
@@ -1008,7 +1008,7 @@ async def read_recipes[T](
 
     http = http_client(ctx)
     try:
-        async with RecipeReader(httpx_client=http) as reader:
+        async with RecipeReader(http_client=http) as reader:
             return await read(reader)
     except BilkaToGoError as err:
         raise failure(f"Could not fetch {what}", err) from None

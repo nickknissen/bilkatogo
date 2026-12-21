@@ -1,6 +1,6 @@
 from collections.abc import Awaitable, Callable
 
-import httpx
+import httpx2
 import pytest
 
 from bilkatogo import BilkaToGoClient, Cart, CartChangeRejectedError
@@ -11,7 +11,7 @@ from tests.fake_bilka import EMAIL, PASSWORD, FakeBilka, load_fixture
 async def change(bilka: FakeBilka, action: Callable[[BilkaToGoClient], Awaitable[Cart]]) -> Cart:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await action(client)
 
@@ -221,14 +221,14 @@ async def test_an_expired_session_during_a_change_logs_in_again_and_retries_once
 ) -> None:
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.login()
-    logged_in_cart.script(route, httpx.Response(401, json={"code": 401, "msg": "Unauthorized"}))
+    logged_in_cart.script(route, httpx2.Response(401, json={"code": 401, "msg": "Unauthorized"}))
 
     async with (
         logged_in_cart.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await action(client)
 

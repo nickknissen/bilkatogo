@@ -15,7 +15,7 @@ async def fetch_one(bilka: FakeBilka, order: dict) -> Order:
     bilka.orders = [order]
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         [fetched] = await client.get_orders()
     return fetched
@@ -28,7 +28,7 @@ def synthetic_order(**overrides) -> dict:
 async def log_in(bilka: FakeBilka, storage: MemoryTokenStorage) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.login()
 
@@ -41,7 +41,7 @@ async def test_stored_session_is_used_without_a_password(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as client,
     ):
         orders = await client.get_orders()
 
@@ -61,7 +61,7 @@ async def test_expired_session_saved_before_login_tokens_logs_in_again(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         await client.get_orders()
 
@@ -78,7 +78,7 @@ async def test_stored_session_of_another_account_is_not_used(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient("anden@example.com", token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient("anden@example.com", token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(InvalidCredentialsError):
             await client.get_orders()
@@ -92,7 +92,7 @@ async def test_login_needed_without_a_password_raises_invalid_credentials(
 ) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, token_storage=storage, http_client=http) as client,
     ):
         with pytest.raises(InvalidCredentialsError):
             await client.get_orders()
@@ -106,7 +106,7 @@ async def test_get_orders_logs_in_and_returns_typed_orders(
 ) -> None:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, token_storage=storage, http_client=http) as client,
     ):
         orders = await client.get_orders()
 
@@ -158,7 +158,7 @@ async def test_limits_above_twenty_are_fetched_in_pages(
 
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         orders = await client.get_orders(limit=limit)
 

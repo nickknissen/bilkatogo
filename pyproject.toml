@@ -19,7 +19,8 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "httpx>=0.28.1",
+    # The floor is the version Home Assistant 2026.11 pins (package_constraints.txt).
+    "httpx2>=2.14.0,<3",
     "tzdata; sys_platform == 'win32'",
 ]
 
@@ -59,8 +60,8 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["live: reads the real bilkatogo.dk; run with -m live"]
-# Home Assistant replaces httpx with httpx2 when imported; respx's plugin would import
-# httpx first. Tests use respx.mock directly.
+# Home Assistant aliases httpx to httpx2 when imported; respx's plugin would import the
+# real httpx first. Tests use respx.mock directly.
 addopts = "-m 'not live' -p no:respx"
 
 [tool.ty.environment]
@@ -79,9 +80,6 @@ include = ["tests/"]
 [tool.ty.overrides.rules]
 invalid-assignment = "ignore"
 
-[tool.mypy]
-mypy_path = "stubs"
-
 [dependency-groups]
 dev = [
     "bilkatogo[cli]",
@@ -93,8 +91,8 @@ dev = [
 ]
 ha = [
     "mypy>=2.4.0",
-    # Pins Home Assistant 2026.11.1. CI's ha-test-oldest job also tests the oldest one
-    # hacs.json allows.
+    # Pins Home Assistant 2026.11.1. CI's ha-test-oldest job also tests 2026.11.0, the
+    # oldest one hacs.json allows.
     "pytest-homeassistant==2026.11.1",
     "respx>=0.22.0",
     "ty>=0.0.92",

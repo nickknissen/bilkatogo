@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-import httpx
+import httpx2
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
@@ -17,10 +17,10 @@ from tests.fake_bilka import LOGGED_OUT, FakeBilka, Scripted
 from tests.ha.conftest import SetupIntegration
 
 FAILURES: dict[str, Scripted] = {
-    "unreachable": httpx.ConnectError("down"),
-    "timeout": httpx.ReadTimeout("slow"),
-    "server_error": httpx.Response(500, text="oops"),
-    "not_json": httpx.Response(200, text="<html>maintenance</html>"),
+    "unreachable": httpx2.ConnectError("down"),
+    "timeout": httpx2.ReadTimeout("slow"),
+    "server_error": httpx2.Response(500, text="oops"),
+    "not_json": httpx2.Response(200, text="<html>maintenance</html>"),
 }
 
 
@@ -82,7 +82,7 @@ async def test_busy_login_service_makes_entities_unavailable_without_reauth(
     bilka.script("order_history", LOGGED_OUT)
     bilka.script(
         "gigya_login",
-        httpx.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
+        httpx2.Response(403, json={"errorCode": 403048, "errorMessage": "Too many requests"}),
     )
 
     await next_update(hass, freezer)
@@ -101,7 +101,7 @@ async def test_entities_recover_on_the_next_successful_update(
 ) -> None:
     """Test unavailable entities come back after the next successful update."""
     entry = await setup_integration()
-    bilka.script("order_history", httpx.ConnectError("down"))
+    bilka.script("order_history", httpx2.ConnectError("down"))
     await next_update(hass, freezer)
     assert order_status(hass, entry) == STATE_UNAVAILABLE
 

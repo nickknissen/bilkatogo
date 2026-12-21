@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 import pytest
 
 from bilkatogo import BilkaToGoClient, CartChanges, CartChangeStatus
@@ -23,7 +23,7 @@ def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 async def set_quantities(bilka: FakeBilka, quantities: dict[str, int]) -> CartChanges:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.set_cart_quantities(quantities)
 
@@ -31,7 +31,7 @@ async def set_quantities(bilka: FakeBilka, quantities: dict[str, int]) -> CartCh
 async def add_items(bilka: FakeBilka, items: dict[str, int]) -> CartChanges:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.add_items_to_cart(items)
 
@@ -143,9 +143,9 @@ async def test_a_change_bilka_does_not_answer_is_retried_with_backoff(
 ) -> None:
     logged_in_cart.script(
         "change_line_count",
-        httpx.Response(503, text="Service Unavailable"),
-        httpx.ReadTimeout("fake: timed out"),
-        httpx.Response(429, text="Too Many Requests"),
+        httpx2.Response(503, text="Service Unavailable"),
+        httpx2.ReadTimeout("fake: timed out"),
+        httpx2.Response(429, text="Too Many Requests"),
     )
 
     result = await set_quantities(logged_in_cart, {"18364": 3})
@@ -159,7 +159,7 @@ async def test_a_change_bilka_does_not_answer_is_retried_with_backoff(
 async def test_when_bilka_stops_answering_the_rest_are_skipped_and_the_cart_is_returned(
     logged_in_cart: FakeBilka, sleeps: list[float]
 ) -> None:
-    down = httpx.ConnectError("fake: connection refused")
+    down = httpx2.ConnectError("fake: connection refused")
     logged_in_cart.script(
         "change_line_count", logged_in_cart.change_line_count, down, down, down, down
     )
@@ -183,9 +183,9 @@ async def test_when_bilka_stops_answering_the_rest_are_skipped_and_the_cart_is_r
 async def test_a_change_that_got_through_before_bilka_stopped_answering_counts_as_applied(
     logged_in_cart: FakeBilka, sleeps: list[float]
 ) -> None:
-    def applied_then_lost(request: httpx.Request) -> httpx.Response:
+    def applied_then_lost(request: httpx2.Request) -> httpx2.Response:
         logged_in_cart.change_line_count(request)
-        raise httpx.ReadTimeout("fake: answer lost")
+        raise httpx2.ReadTimeout("fake: answer lost")
 
     logged_in_cart.script("change_line_count", *[applied_then_lost] * 4)
 

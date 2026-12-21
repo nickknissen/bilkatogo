@@ -12,7 +12,7 @@ async def get_products(
 ) -> list[Product]:
     async with (
         bilka.client() as http,
-        BilkaToGoClient(EMAIL, PASSWORD, httpx_client=http) as client,
+        BilkaToGoClient(EMAIL, PASSWORD, http_client=http) as client,
     ):
         return await client.get_products(article_numbers, **kwargs)
 
