@@ -133,7 +133,10 @@ class Order(BilkaDataClass):
     pickup_point: PickupPoint | None
     home_delivery: bool
     delivered: bool
-    ordered_total: Decimal
+    ordered_price: Decimal
+    """Bilka's `orderedPrice` in the order history. Not the Ordered Total: it runs above
+    what the Order Lines add up to on an Order with Offers. `OrderDetails.ordered_total` is
+    the Ordered Total."""
     order_total: Decimal
     content: str
     _raw: dict[str, Any] | None = field(default=None, repr=False)
@@ -152,7 +155,7 @@ class Order(BilkaDataClass):
             pickup_point=PickupPoint.from_order(pickupzone) if pickupzone else None,
             home_delivery=bool((pickupzone or {}).get("home_delivery", False)),
             delivered=bool(data.get("delivered", False)),
-            ordered_total=kroner(data.get("orderedPrice")),
+            ordered_price=kroner(data.get("orderedPrice")),
             order_total=kroner(data.get("packedPrice")),
             content=data.get("content") or "",
         )
