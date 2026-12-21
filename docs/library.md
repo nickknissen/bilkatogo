@@ -28,7 +28,7 @@ async def main() -> None:
         current = await client.get_current_order()
         if current:
             if current.pickup_code:
-                print("Pickup Code:", current.pickup_code.code)
+                print("Pickup Code:", current.pickup_code)
             for substitution in current.substitutions:
                 print(substitution.original_product, "->", substitution.replacement_product)
 

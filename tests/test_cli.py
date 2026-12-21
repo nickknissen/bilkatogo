@@ -459,7 +459,7 @@ def test_order_json_output(invoke) -> None:
     assert details["status"] == "picked_up"
     assert details["pickup_slot"] == {"date": "2026-10-27", "start": "12:00:00", "end": "14:00:00"}
     assert details["pickup_point"]["name"] == "Bilka Eksempelby"
-    assert details["pickup_code"] == {"code": "12345678"}
+    assert details["pickup_code"] == "12345678"
     assert details["substitutions"][0] == {
         "original_product": "Æbler",
         "original_article_number": "1001",
@@ -477,11 +477,11 @@ def test_order_json_output(invoke) -> None:
     assert details["lines"][1] == {
         "category": "Frugt & grønt",
         "article_number": "1003",
-        "name": "Rugbrød",
+        "product": "Rugbrød",
         "quantity": 1,
-        "amount": "25.00",
+        "line_total": "25.00",
         "substituted": False,
-        "unavailable_reason": "",
+        "unavailable_reason": None,
     }
 
 

@@ -163,7 +163,7 @@ async def test_no_pickup_code_in_an_event(
 
     [event] = await get_events(hass, entry, *OCTOBER_TO_NOVEMBER)
 
-    assert entry.runtime_data.data.details.pickup_code.code == "12345678"
+    assert entry.runtime_data.data.details.pickup_code == "12345678"
     assert not any(code in str(event) for code in ("55667788", "12345678"))
 
 

@@ -14,7 +14,6 @@ from .order import PickupSlot as PickupSlot
 from .order_details import MissingItem as MissingItem
 from .order_details import OrderDetails as OrderDetails
 from .order_details import OrderLine as OrderLine
-from .order_details import PickupCode as PickupCode
 from .order_details import Substitution as Substitution
 from .product import Offer as Offer
 from .product import Product as Product
