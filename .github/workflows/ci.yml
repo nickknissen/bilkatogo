@@ -47,16 +47,22 @@ jobs:
       - run: uv run --no-sync pytest tests/ha
 
   # The oldest Home Assistant that hacs.json allows. It pins dependencies that conflict with
-  # the locked ha group, so it gets its own environment.
+  # the locked ha group, so it gets its own environment. Home Assistant's own
+  # package_constraints.txt pins what it installs with: without it, Bluetooth packages that
+  # pytest-homeassistant patches (such as habluetooth) resolve to the latest release.
   ha-test-oldest:
     runs-on: ubuntu-latest
+    env:
+      HA_VERSION: "2026.11.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           python-version: "3.14.9"
       - run: uv venv
-      - run: uv pip install -e . pytest-homeassistant==2026.11.0
+      - run: >-
+          uv pip install -e . "pytest-homeassistant==$HA_VERSION"
+          -c "https://raw.githubusercontent.com/home-assistant/core/$HA_VERSION/homeassistant/package_constraints.txt"
       - run: .venv/bin/pytest tests/ha
 
   hassfest:
