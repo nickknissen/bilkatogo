@@ -75,6 +75,18 @@ async def test_captured_packing_change_adds_up_substitutions_and_the_sold_out_li
 
 
 @pytest.mark.asyncio
+async def test_captured_discount_from_offers_is_what_was_saved(bilka: FakeBilka) -> None:
+    # Captured 2026-12-20, an Order with Offers: Bilka's `stat.promo` is 53550, a positive
+    # number of øre, and bilkatogo.dk shows the Order with "Sparet i alt -535,50". Bilka's
+    # `price_no_promo` is the page's "varer før besparelser": products only, without the
+    # Service Fee, Deposit and paper bag, so it is not the Order Total plus the Discount.
+    # No capture has a membership discount, a personal offer or a voucher yet (#28).
+    details = await fetch(bilka, "900000000006")
+
+    assert str(details.discount) == "535.50"
+
+
+@pytest.mark.asyncio
 async def test_ordered_total_is_not_bilkas_ordered_price(bilka: FakeBilka) -> None:
     # The order history says 512.00 for this Order. Its lines say packing added 8.50:
     # Minimælk for 19.50 instead of Letmælk for 11.00.
