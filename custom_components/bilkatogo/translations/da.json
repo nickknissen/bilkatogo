@@ -269,6 +269,12 @@
       "message": "Din adresse til hjemmelevering kendes ikke endnu. Vælg hjemmelevering én gang på bilkatogo.dk, og prøv så igen."
     }
   },
+  "issues": {
+    "bilka_changed": {
+      "title": "BilkaToGo forstår ikke længere Bilkas svar",
+      "description": "Kontoen {account} er ikke blevet opdateret i et døgn, fordi Bilka svarer på en måde, integrationen ikke forstår:\n\n{error}\n\nBilka har sandsynligvis ændret sin hjemmeside. Opdater BilkaToGo i Marketplace. Har du allerede den nyeste version, så rapportér problemet, og vedhæft integrationens diagnosticering. Dette forsvinder af sig selv, når en opdatering lykkes."
+    }
+  },
   "selector": {
     "search_sort": {
       "options": {

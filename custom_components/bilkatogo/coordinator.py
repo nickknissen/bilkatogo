@@ -28,6 +28,7 @@ from .const import (
     LOGGER,
     UPDATE_INTERVAL,
 )
+from .issues import async_update_failed, async_update_succeeded
 
 DETAILS_STATUSES = frozenset(
     {
@@ -117,6 +118,7 @@ class BilkaToGoCoordinator(DataUpdateCoordinator[BilkaToGoData]):
             ) from err
         except BilkaToGoError as err:
             self.consecutive_failures += 1
+            async_update_failed(self.hass, self.config_entry, err)
             # update_interval stays what the last success set; retry_after only delays the
             # next refresh.
             retry_after = backoff_interval(
@@ -129,6 +131,7 @@ class BilkaToGoCoordinator(DataUpdateCoordinator[BilkaToGoData]):
                 retry_after=retry_after.total_seconds(),
             ) from err
         self.consecutive_failures = 0
+        async_update_succeeded(self.hass, self.config_entry)
         pickup_slots = await self._async_fetch_pickup_slots()
         self.update_interval = polling_interval(order, dt_util.utcnow())
         announced = {}
